@@ -2,6 +2,31 @@
 from django.db import models
 
 
+class ProjetoAcao(models.Model):
+    TIPOS = [
+        ('projeto', 'Projeto'),
+        ('atividade', 'Atividade'),
+        ('evento', 'Evento'),
+    ]
+
+    titulo = models.CharField(max_length=180)
+    tipo = models.CharField(max_length=20, choices=TIPOS)
+    resumo = models.CharField(max_length=280)
+    descricao = models.TextField(blank=True)
+    data_inicio = models.DateField(blank=True, null=True)
+    data_fim = models.DateField(blank=True, null=True)
+    publicado = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em']
+        verbose_name = 'Projeto ou ação'
+        verbose_name_plural = 'Projetos e ações'
+
+    def __str__(self):
+        return self.titulo
+
+
 class PublicacaoTransparencia(models.Model):
 
     CATEGORIAS = [

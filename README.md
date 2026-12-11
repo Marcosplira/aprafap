@@ -65,6 +65,12 @@ O portal busca contribuir para a transparência, organização documental e aces
 - Exibição de órgão responsável, data de recebimento e valor, quando aplicável.
 - Download de documentos comprobatórios.
 - Exportação para CSV respeitando os filtros selecionados.
+- QR Code para abrir o site em dispositivos móveis.
+- Assistente digital com respostas automáticas sobre a navegação no portal.
+
+### Projetos e ações
+
+A equipe pode cadastrar e editar publicações e projetos na área de gestão em `/gestao/`. O acesso exige uma conta autenticada com permissão de equipe (`is_staff`). Os registros aparecem no site somente depois de publicados.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 
@@ -186,11 +192,13 @@ uv sync
 uv run python manage.py migrate
 ```
 
-### 4. Criar um superusuário
+### 4. Criar uma conta para a equipe
 
 ```bash
 uv run python manage.py createsuperuser
 ```
+
+Essa conta pode acessar a área de gestão em `http://127.0.0.1:8000/gestao/`. A página de login é `http://127.0.0.1:8000/gestao/entrar/`.
 
 ### 5. Iniciar o servidor
 
@@ -222,8 +230,11 @@ Configure as variáveis de ambiente no painel da hospedagem:
 | `DJANGO_ALLOWED_HOSTS` | O hostname da URL fornecida pela hospedagem |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | A origem HTTPS completa, por exemplo `https://seu-site.exemplo.com` |
 | `DATABASE_URL` | URL da instância PostgreSQL contratada |
+| `SITE_URL` | Endereço público canônico, por exemplo `https://aprafap.org.br`, usado no QR Code |
 
-O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. Antes de liberar o endereço ao público, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
+O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
+
+O painel administrativo permanece disponível para manutenção. A equipe também pode usar a área de gestão personalizada. O assistente digital nas páginas públicas responde perguntas frequentes localmente; não é um modelo generativo e não envia mensagens para serviços externos.
 
 O domínio `aprafap.org.br` informado ainda precisa ser registrado pelo titular e apontado para a hospedagem. Não compartilhe senhas ou chaves secretas no repositório.
 

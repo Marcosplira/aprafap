@@ -13,7 +13,7 @@
 <body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
 
     <!-- MENU UNIFICADO -->
-    <header class="bg-green-900 text-white shadow-lg">
+    <header class="sticky top-0 z-40 bg-green-900 text-white shadow-lg">
         <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <a href="{% url 'home' %}" class="text-2xl font-bold">
                 APRAFAP
@@ -65,6 +65,20 @@
                     Consultar publicações
                 </a>
             </div>
+        </section>
+
+        <section aria-label="Acesso da equipe da associação"
+                 class="mb-8 flex flex-col gap-4 rounded-xl border border-green-100 bg-green-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="font-bold text-green-950">Faz parte da equipe da APRAFAP?</h2>
+                <p class="mt-1 text-sm text-gray-700">
+                    Acesse a área de gestão para cadastrar e atualizar publicações e documentos.
+                </p>
+            </div>
+            <a href="{% url 'gestao_publicacao_nova' %}"
+               class="inline-flex shrink-0 items-center justify-center rounded-lg bg-green-800 px-5 py-3 font-bold text-white transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200">
+                Cadastrar publicação
+            </a>
         </section>
 
         <section aria-labelledby="indicadores-titulo" class="mb-8">
@@ -262,7 +276,9 @@
         </div>
     </footer>
 
-    <script src="{% static 'institucional/js/script.js' %}"></script>
+    {% include 'institucional/partials/assistente.html' %}
+
+    <script src="{% static 'institucional/js/script.js' %}?v=3"></script>
 
 </body>
 </html>

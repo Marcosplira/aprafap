@@ -1,8 +1,46 @@
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
+
 from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('qrcode/', views.site_qrcode, name='site_qrcode'),
+    path(
+        'gestao/entrar/',
+        auth_views.LoginView.as_view(
+            template_name='institucional/login_gestao.html',
+            redirect_authenticated_user=True,
+            next_page=reverse_lazy('gestao_inicio'),
+        ),
+        name='gestao_login',
+    ),
+    path('gestao/', views.gestao_inicio, name='gestao_inicio'),
+    path(
+        'gestao/publicacoes/nova/',
+        views.gestao_publicacao_nova,
+        name='gestao_publicacao_nova',
+    ),
+    path(
+        'gestao/publicacoes/<int:pk>/editar/',
+        views.gestao_publicacao_editar,
+        name='gestao_publicacao_editar',
+    ),
+    path(
+        'gestao/projetos/novo/',
+        views.gestao_projeto_novo,
+        name='gestao_projeto_novo',
+    ),
+    path(
+        'gestao/projetos/<int:pk>/editar/',
+        views.gestao_projeto_editar,
+        name='gestao_projeto_editar',
+    ),
+    path(
+        'gestao/sair/',
+        auth_views.LogoutView.as_view(next_page='gestao_login'),
+        name='gestao_logout',
+    ),
     path(
         'transparencia/exportar/',
         views.exportar_transparencia,

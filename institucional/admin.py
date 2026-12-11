@@ -1,6 +1,26 @@
 
 from django.contrib import admin
-from .models import PublicacaoTransparencia
+from .models import ProjetoAcao, PublicacaoTransparencia
+
+
+@admin.register(ProjetoAcao)
+class ProjetoAcaoAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'tipo', 'data_inicio', 'publicado', 'criado_em')
+    list_filter = ('tipo', 'publicado', 'data_inicio')
+    search_fields = ('titulo', 'resumo', 'descricao')
+    list_editable = ('publicado',)
+    readonly_fields = ('criado_em',)
+    fieldsets = (
+        ('Informações', {
+            'fields': ('titulo', 'tipo', 'resumo', 'descricao'),
+        }),
+        ('Período', {
+            'fields': ('data_inicio', 'data_fim'),
+        }),
+        ('Publicação', {
+            'fields': ('publicado', 'criado_em'),
+        }),
+    )
 
 @admin.register(PublicacaoTransparencia)
 class PublicacaoTransparenciaAdmin(admin.ModelAdmin):

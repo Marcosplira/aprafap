@@ -1,24 +1,157 @@
 import csv
 from decimal import Decimal
+from functools import wraps
+from io import BytesIO
 
+import qrcode
+from qrcode.image.svg import SvgPathImage
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .models import PublicacaoTransparencia
+from .forms import ProjetoAcaoForm, PublicacaoTransparenciaForm
+from .models import ProjetoAcao, PublicacaoTransparencia
+
+
+def staff_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapped_view
 
 
 def home(request):
     ultimas_publicacoes = PublicacaoTransparencia.objects.filter(
         publicado=True
     ).order_by('-id')[:3]
+    projetos_acoes = ProjetoAcao.objects.filter(publicado=True)[:6]
 
     return render(
         request,
         'institucional/home.html',
-        {'ultimas_publicacoes': ultimas_publicacoes}
+    {
+        'ultimas_publicacoes': ultimas_publicacoes,
+        'projetos_acoes': projetos_acoes,
+    }
     )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_inicio(request):
+    return render(
+        request,
+        'institucional/gestao.html',
+        {
+            'publicacoes': PublicacaoTransparencia.objects.all()[:10],
+            'projetos_acoes': ProjetoAcao.objects.all()[:10],
+        },
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_publicacao_nova(request):
+    return _salvar_formulario_gestao(
+        request,
+        PublicacaoTransparenciaForm,
+        'institucional/formulario_gestao.html',
+        'Cadastrar publicação de transparência',
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_publicacao_editar(request, pk):
+    publicacao = get_object_or_404(PublicacaoTransparencia, pk=pk)
+    return _salvar_formulario_gestao(
+        request,
+        PublicacaoTransparenciaForm,
+        'institucional/formulario_gestao.html',
+        'Editar publicação de transparência',
+        instance=publicacao,
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_projeto_novo(request):
+    return _salvar_formulario_gestao(
+        request,
+        ProjetoAcaoForm,
+        'institucional/formulario_gestao.html',
+        'Cadastrar projeto ou ação',
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_projeto_editar(request, pk):
+    projeto = get_object_or_404(ProjetoAcao, pk=pk)
+    return _salvar_formulario_gestao(
+        request,
+        ProjetoAcaoForm,
+        'institucional/formulario_gestao.html',
+        'Editar projeto ou ação',
+        instance=projeto,
+    )
+
+
+def _salvar_formulario_gestao(
+    request,
+    form_class,
+    template_name,
+    titulo,
+    instance=None,
+):
+    dados = request.POST if request.method == 'POST' else None
+    arquivos = request.FILES if request.method == 'POST' else None
+    form = form_class(
+        dados,
+        arquivos,
+        instance=instance,
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'As informações foram salvas com sucesso.')
+        return redirect('gestao_inicio')
+
+    return render(
+        request,
+        template_name,
+        {
+            'form': form,
+            'titulo': titulo,
+        },
+    )
+
+
+def site_qrcode(request):
+    destino = (
+    f'{settings.SITE_URL}{reverse("home")}'
+    if settings.SITE_URL
+    else request.build_absolute_uri(reverse('home'))
+    )
+    imagem = qrcode.make(
+    destino,
+    image_factory=SvgPathImage,
+    box_size=6,
+    border=4,
+    )
+    arquivo = BytesIO()
+    imagem.save(arquivo)
+    resposta = HttpResponse(arquivo.getvalue(), content_type='image/svg+xml')
+    resposta['Cache-Control'] = 'public, max-age=3600'
+    return resposta
+
 
 def transparencia(request):
     todas_publicacoes = PublicacaoTransparencia.objects.filter(publicado=True)

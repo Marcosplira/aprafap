@@ -38,6 +38,7 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 
 
 # Application definition
