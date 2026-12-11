@@ -155,7 +155,7 @@ aprafap/
 └── README.md
 ```
 
-## 🚀 Como executar o projeto localmente
+## Como executar localmente
 
 ### 1. Clonar o repositório
 
@@ -203,7 +203,28 @@ uv run python manage.py runserver
 | 📊 Transparência | http://127.0.0.1:8000/transparencia/ |
 | 🔐 Administração | http://127.0.0.1:8000/admin/ |
 
-## ⚖️ Fundamentação Legal
+## Publicação em hospedagem
+
+O projeto pode ser publicado em um serviço compatível com Python e PostgreSQL. Para gerar uma URL temporária, crie um serviço web conectado ao repositório e use:
+
+- **Build:** `uv sync --frozen && uv run python manage.py collectstatic --no-input && uv run python manage.py migrate`
+- **Start:** `uv run gunicorn config.wsgi:application`
+
+Configure as variáveis de ambiente no painel da hospedagem:
+
+| Variável | Valor |
+|---|---|
+| `DJANGO_DEBUG` | `False` |
+| `DJANGO_SECRET_KEY` | Gere um valor secreto e exclusivo no painel da hospedagem |
+| `DJANGO_ALLOWED_HOSTS` | O hostname da URL fornecida pela hospedagem |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | A origem HTTPS completa, por exemplo `https://seu-site.exemplo.com` |
+| `DATABASE_URL` | URL da instância PostgreSQL contratada |
+
+O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. Antes de liberar o endereço ao público, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
+
+O domínio `aprafap.org.br` informado ainda precisa ser registrado pelo titular e apontado para a hospedagem. Não compartilhe senhas ou chaves secretas no repositório.
+
+## Fundamentação legal
 
 O projeto considera como referências normativas:
 
