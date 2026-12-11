@@ -1,7 +1,7 @@
 # 🌱 APRAFAP — Portal Institucional e Portal da Transparência
 <p align="center">
   <img
-    src="institucional/static/institucional/images/hp5ZVUrxEpmFYp9XYg9FBNgU84KSEcQwxSpIi5V7571AuZE9ZgYysr0l2OMHMp5Hegxvdm91lgNMllH9-mKbl1WN3TzKD0gTQQYH3zMPkFltDZqbcubnvfeubGO0aPjG6B45VK47b66wszU9BxAlOL-ZdNok5HMsyKrtrg8JHF4oVaFLyVMerOCkl8uR8GPk.jpeg"
+    src="institucional/static/institucional/images/agricultura-familiar.jpeg"
     alt="APRAFAP - Agricultura Familiar de Picuí"
     width="100%"
   >
@@ -54,6 +54,8 @@ O portal busca contribuir para a transparência, organização documental e aces
 
 ### 📊 2. Portal da Transparência (`/transparencia/`)
 
+- Dashboard público com indicadores calculados a partir das publicações disponíveis.
+- Gráfico de distribuição das publicações por categoria.
 - Listagem de publicações oficiais.
 - Consulta de recursos financeiros.
 - Divulgação de maquinários agrícolas.
@@ -62,6 +64,7 @@ O portal busca contribuir para a transparência, organização documental e aces
 - Pesquisa por título ou palavra-chave.
 - Exibição de órgão responsável, data de recebimento e valor, quando aplicável.
 - Download de documentos comprobatórios.
+- Exportação para CSV respeitando os filtros selecionados.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 

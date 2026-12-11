@@ -48,16 +48,21 @@
 
     <!-- APRESENTAÇÃO -->
     <main>
-        <section id="inicio" class="bg-green-800 text-white py-24 px-6">
+        <section id="inicio" class="relative isolate overflow-hidden bg-green-950 text-white py-24 px-6">
+            <img src="{% static 'institucional/images/agricultura-familiar.jpeg' %}"
+                 alt=""
+                 aria-hidden="true"
+                 class="absolute inset-0 h-full w-full object-cover opacity-40">
+            <div class="absolute inset-0 bg-gradient-to-r from-green-950/95 via-green-900/80 to-green-800/40"></div>
 
-            <div class="max-w-6xl mx-auto text-center">
+            <div class="relative z-10 max-w-6xl mx-auto text-center">
 
                 <span class="text-yellow-300 font-semibold">
                     AGRICULTURA FAMILIAR • PICUÍ - PB
                 </span>
 
                 <h1 class="text-4xl md:text-6xl font-bold mt-5">
-                    Fortalecendo o homem do campo
+                    Fortalecendo a agricultura familiar em Picuí
                 </h1>
 
                 <p class="text-lg md:text-xl mt-6 max-w-3xl mx-auto">
