@@ -287,13 +287,15 @@
 
                 <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {% for projeto in projetos_acoes %}
-                    <article class="rounded-xl border border-gray-100 bg-gray-50 p-6 shadow-sm">
-                        <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
+                    <article class="bg-white p-8 rounded-xl shadow">
+                        <div class="text-4xl mb-4" aria-hidden="true">
                             {% if projeto.tipo == "projeto" %}📌{% elif projeto.tipo == "atividade" %}🤝{% else %}📅{% endif %}
+                        </div>
+                        <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                             {{ projeto.get_tipo_display }}
                         </span>
-                        <h3 class="mt-4 text-xl font-bold text-gray-900">{{ projeto.titulo }}</h3>
-                        <p class="mt-2 leading-relaxed text-gray-600">{{ projeto.resumo }}</p>
+                        <h3 class="text-xl font-bold mb-3 mt-4 text-gray-900">{{ projeto.titulo }}</h3>
+                        <p class="text-gray-600 leading-relaxed">{{ projeto.resumo }}</p>
                         {% if projeto.data_inicio %}
                         <p class="mt-4 text-sm font-medium text-green-900">
                             Início: {{ projeto.data_inicio|date:"d/m/Y" }}
@@ -302,28 +304,24 @@
                         {% endif %}
                     </article>
                     {% empty %}
-                    <div class="rounded-xl border border-dashed border-green-200 bg-gray-50 p-8 text-center md:col-span-2 lg:col-span-3">
-                        <p class="font-semibold text-gray-800">
-                            Os projetos e as ações serão publicados neste espaço.
+                    <article class="bg-white p-8 rounded-xl shadow">
+                        <div class="text-4xl mb-4" aria-hidden="true">🌱</div>
+                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                            Exemplo demonstrativo
+                        </span>
+                        <h3 class="text-xl font-bold mb-3 mt-4 text-gray-900">
+                            Exemplo: projeto de apoio à produção rural
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Aqui será exibido o resumo de um projeto ou ação cadastrado pela equipe.
                         </p>
-                        <p class="mt-2 text-sm text-gray-600">
-                            A equipe autorizada pode cadastrar iniciativas pela área de gestão.
+                        <p class="mt-4 text-xs font-semibold text-amber-900">
+                            Conteúdo ilustrativo; não representa uma iniciativa real da APRAFAP.
                         </p>
-                        <article class="mx-auto mt-6 max-w-xl rounded-xl border border-amber-200 bg-white p-5 text-left shadow-sm">
-                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
-                                Exemplo demonstrativo
-                            </span>
-                            <h3 class="mt-3 text-lg font-bold text-gray-900">
-                                Exemplo: atividade para agricultores
-                            </h3>
-                            <p class="mt-2 text-sm leading-relaxed text-gray-600">
-                                Aqui será exibido um resumo da atividade, com datas quando informadas pela equipe.
-                            </p>
-                            <p class="mt-3 text-xs font-semibold text-amber-900">
-                                Conteúdo ilustrativo; não representa uma ação real da APRAFAP.
-                            </p>
-                        </article>
-                    </div>
+                        <p class="mt-3 text-sm text-gray-600">
+                            Os projetos e as ações oficiais aparecerão aqui quando forem publicados.
+                        </p>
+                    </article>
                     {% endfor %}
                 </div>
             </div>

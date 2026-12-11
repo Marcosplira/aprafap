@@ -147,7 +147,7 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Como funciona o portal')
         self.assertContains(response, 'Exemplo demonstrativo')
-        self.assertContains(response, 'não representa uma ação real da APRAFAP')
+        self.assertContains(response, 'não representa uma iniciativa real da APRAFAP')
         self.assertContains(response, 'não é um documento ou registro oficial')
 
     def test_transparency_page_links_to_restricted_publication_form(self):
