@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -446,6 +447,54 @@ class TransparenciaDashboardTests(TestCase):
         )
         self.assertIn('Comece cadastrando uma iniciativa', dashboard['recomendacao'])
         self.assertContains(response, 'id="assistente-digital"')
+
+    @patch('institucional.views.timezone.localdate', return_value=date(2026, 1, 1))
+    def test_staff_dashboard_agenda_shows_upcoming_and_active_initiatives(self, _localdate):
+        ProjetoAcao.objects.create(
+            titulo='Atividade em andamento',
+            tipo='atividade',
+            resumo='Ação em andamento.',
+            data_inicio=date(2025, 12, 20),
+            data_fim=date(2026, 1, 5),
+            publicado=True,
+        )
+        ProjetoAcao.objects.create(
+            titulo='Próxima capacitação',
+            tipo='evento',
+            resumo='Capacitação agendada.',
+            data_inicio=date(2026, 2, 1),
+            publicado=False,
+        )
+        ProjetoAcao.objects.create(
+            titulo='Evento encerrado',
+            tipo='evento',
+            resumo='Evento passado.',
+            data_inicio=date(2025, 11, 1),
+            data_fim=date(2025, 11, 2),
+            publicado=True,
+        )
+        staff_user = get_user_model().objects.create_user(
+            username='gerente-agenda',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get('/gestao/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Atividade em andamento')
+        self.assertContains(response, 'Próxima capacitação')
+        self.assertContains(response, 'Período ativo')
+        self.assertContains(response, 'Próxima')
+        self.assertContains(response, 'Rascunho')
+        self.assertEqual(
+            [
+                projeto.titulo
+                for projeto in response.context['proximas_iniciativas']
+            ],
+            ['Atividade em andamento', 'Próxima capacitação'],
+        )
 
     def test_staff_dashboard_summary_uses_singular_counts_and_specific_guidance(self):
         PublicacaoTransparencia.objects.all().delete()

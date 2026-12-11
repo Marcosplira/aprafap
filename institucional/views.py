@@ -12,9 +12,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
@@ -108,6 +110,7 @@ def solicitar_acesso(request):
 @login_required(login_url='gestao_login')
 @staff_required
 def gestao_inicio(request):
+    hoje = timezone.localdate()
     publicacoes_stats = PublicacaoTransparencia.objects.aggregate(
         total=Count('pk'),
         publicadas=Count('pk', filter=Q(publicado=True)),
@@ -318,12 +321,20 @@ def gestao_inicio(request):
         if request.user.is_superuser
         else 0
     )
+    proximas_iniciativas = (
+        ProjetoAcao.objects.filter(
+            Q(data_inicio__gte=hoje) | Q(data_fim__gte=hoje)
+        )
+        .order_by(Coalesce('data_inicio', 'data_fim'), 'titulo')[:6]
+    )
     return render(
         request,
         'institucional/gestao.html',
         {
             'publicacoes': PublicacaoTransparencia.objects.all()[:10],
             'projetos_acoes': ProjetoAcao.objects.all()[:10],
+            'proximas_iniciativas': proximas_iniciativas,
+            'hoje': hoje,
             'solicitacoes_pendentes': solicitacoes_pendentes,
             'dashboard': {
                 'total_registros': total_registros,

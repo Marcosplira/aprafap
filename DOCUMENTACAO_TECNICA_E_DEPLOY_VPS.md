@@ -10,6 +10,7 @@
 - **Uploads:** documentos em `MEDIA_ROOT`, persistido no volume Docker `media_data`.
 - **Downloads públicos:** documentos são entregues por rotas Django que verificam se a publicação está publicada e baixados como anexo.
 - **Projetos:** a central da equipe oferece pesquisa, filtros, paginação e etiquetas QR para projetos publicados. A página pública de detalhes e o QR verificam o estado publicado antes de exibir ou apontar para o registro.
+- **Agenda da gestão:** o painel destaca projetos com início futuro ou data final ainda vigente, usando as datas locais configuradas pelo Django.
 - **Serviços Docker:** aplicação web, banco PostgreSQL e, no perfil de produção, proxy Caddy com HTTPS automático. O PostgreSQL e o Gunicorn não publicam portas diretamente na internet.
 
 O fluxo de contas da equipe exige aprovação. O cadastro público cria uma conta inativa e sem privilégios; um superadministrador autenticado pode aprovar a solicitação. A aprovação concede `is_active` e `is_staff`, nunca `is_superuser`. Solicitações podem ser recusadas e removidas por um superadministrador. O envio de e-mail de confirmação ou de recuperação de senha não está configurado.

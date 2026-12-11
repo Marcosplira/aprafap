@@ -224,6 +224,70 @@
             </article>
         </section>
 
+        <section class="mb-10 rounded-xl border border-gray-100 bg-white p-6 shadow-sm"
+                 aria-labelledby="agenda-iniciativas-titulo">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">
+                        Acompanhamento
+                    </span>
+                    <h2 id="agenda-iniciativas-titulo" class="mt-1 text-xl font-bold text-green-950">
+                        Agenda de projetos e ações
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Iniciativas com início futuro ou período ainda ativo.
+                    </p>
+                </div>
+                <a href="{% url 'gestao_projetos' %}"
+                   class="font-bold text-green-800 hover:underline">
+                    Ver todos os projetos
+                </a>
+            </div>
+            {% if proximas_iniciativas %}
+            <div class="divide-y divide-gray-100">
+                {% for item in proximas_iniciativas %}
+                <article class="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-bold text-gray-900">{{ item.titulo }}</h3>
+                            <span class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
+                                {{ item.get_tipo_display }}
+                            </span>
+                            {% if item.data_inicio and item.data_inicio > hoje %}
+                            <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                                Próxima
+                            </span>
+                            {% else %}
+                            <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                Período ativo
+                            </span>
+                            {% endif %}
+                            {% if not item.publicado %}
+                            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
+                                Rascunho
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="mt-1 text-sm text-gray-600">
+                            {% if item.data_inicio %}Início: {{ item.data_inicio|date:"d/m/Y" }}{% endif %}
+                            {% if item.data_fim %}{% if item.data_inicio %} · {% endif %}Fim: {{ item.data_fim|date:"d/m/Y" }}{% endif %}
+                        </p>
+                    </div>
+                    <a href="{% url 'gestao_projeto_editar' item.pk %}"
+                       class="shrink-0 rounded-lg border border-green-800 px-3 py-2 text-sm font-bold text-green-900 hover:bg-green-50">
+                        Revisar iniciativa
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="rounded-lg bg-gray-50 p-5 text-sm text-gray-600">
+                <p class="font-semibold text-gray-800">Nenhum projeto ou ação com período ativo ou próximo.</p>
+                <p class="mt-1">Adicione datas nos cadastros para organizá-los nesta agenda.</p>
+            </div>
+            {% endif %}
+        </section>
+
         <div class="mb-10 grid gap-5 md:grid-cols-2">
             <article class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                 <h2 class="text-xl font-bold text-green-950">Portal da Transparência</h2>

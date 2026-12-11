@@ -56,6 +56,7 @@ Ao entrar em `/gestao/`, a equipe encontra indicadores atualizados a partir dos 
 - total de publicações, projetos/ações, itens publicados e rascunhos;
 - documentos anexados e soma dos valores informados em publicações publicadas;
 - gráficos por situação, categoria de publicação e tipo de projeto/ação;
+- agenda com projetos e ações de início futuro ou período ativo, com atalho para revisão;
 - um resumo automático com contagens, categorias e tipos mais frequentes, valores informados e recomendações de revisão;
 - o assistente digital da gestão explica o resumo e oferece atalhos para criar cadastros. Os dados não são enviados a serviços externos nem aparecem no assistente das páginas públicas.
 
