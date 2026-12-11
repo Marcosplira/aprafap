@@ -87,6 +87,116 @@ def solicitar_acesso(request):
 @login_required(login_url='gestao_login')
 @staff_required
 def gestao_inicio(request):
+    publicacoes_stats = PublicacaoTransparencia.objects.aggregate(
+        total=Count('pk'),
+        publicadas=Count('pk', filter=Q(publicado=True)),
+        rascunhos=Count('pk', filter=Q(publicado=False)),
+        valor_publicado=Sum('valor', filter=Q(publicado=True)),
+    )
+    projetos_stats = ProjetoAcao.objects.aggregate(
+        total=Count('pk'),
+        publicados=Count('pk', filter=Q(publicado=True)),
+        rascunhos=Count('pk', filter=Q(publicado=False)),
+    )
+    total_registros = publicacoes_stats['total'] + projetos_stats['total']
+    total_publicados = (
+        publicacoes_stats['publicadas'] + projetos_stats['publicados']
+    )
+    total_rascunhos = (
+        publicacoes_stats['rascunhos'] + projetos_stats['rascunhos']
+    )
+    total_documentos = PublicacaoTransparencia.objects.exclude(
+        documento=''
+    ).count()
+
+    categorias_registradas = {
+        item['categoria']: item['total']
+        for item in PublicacaoTransparencia.objects.values('categoria').annotate(
+            total=Count('pk')
+        )
+    }
+    categorias_publicacoes = [
+        {
+            'nome': nome,
+            'total': categorias_registradas.get(valor, 0),
+            'percentual': _percentual(
+                categorias_registradas.get(valor, 0),
+                publicacoes_stats['total'],
+            ),
+        }
+        for valor, nome in PublicacaoTransparencia.CATEGORIAS
+    ]
+
+    tipos_registrados = {
+        item['tipo']: item['total']
+        for item in ProjetoAcao.objects.values('tipo').annotate(
+            total=Count('pk')
+        )
+    }
+    tipos_projetos = [
+        {
+            'nome': nome,
+            'total': tipos_registrados.get(valor, 0),
+            'percentual': _percentual(
+                tipos_registrados.get(valor, 0),
+                projetos_stats['total'],
+            ),
+        }
+        for valor, nome in ProjetoAcao.TIPOS
+    ]
+
+    status_registros = [
+        {
+            'nome': 'Publicados',
+            'total': total_publicados,
+            'percentual': _percentual(total_publicados, total_registros),
+            'cor': 'bg-green-700',
+        },
+        {
+            'nome': 'Em rascunho',
+            'total': total_rascunhos,
+            'percentual': _percentual(total_rascunhos, total_registros),
+            'cor': 'bg-amber-500',
+        },
+    ]
+
+    if not total_registros:
+        resumo_automatico = (
+            'Ainda não há cadastros. Use os atalhos abaixo para adicionar '
+            'publicações ou projetos e ações; os registros só aparecem no '
+            'site público depois de publicados.'
+        )
+    else:
+        resumo_automatico = (
+            f'O painel reúne {publicacoes_stats["total"]} publicações e '
+            f'{projetos_stats["total"]} projetos/ações. '
+            f'{total_publicados} registros estão publicados e '
+            f'{total_rascunhos} estão em rascunho.'
+        )
+        total_categoria = max(categorias_registradas.values(), default=0)
+        if total_categoria:
+            categorias_em_destaque = [
+                nome
+                for valor, nome in PublicacaoTransparencia.CATEGORIAS
+                if categorias_registradas.get(valor) == total_categoria
+            ]
+            if len(categorias_em_destaque) == 1:
+                resumo_automatico += (
+                    f' Categoria mais cadastrada: {categorias_em_destaque[0]} '
+                    f'({total_categoria}).'
+                )
+            else:
+                resumo_automatico += (
+                    f' Categorias mais cadastradas: '
+                    f'{", ".join(categorias_em_destaque)} '
+                    f'({total_categoria} cada).'
+                )
+        if total_documentos:
+            resumo_automatico += (
+                f' Há {total_documentos} documento(s) anexado(s) '
+                'às publicações.'
+            )
+
     solicitacoes_pendentes = (
         SolicitacaoAcesso.objects.filter(
             usuario__is_active=False,
@@ -103,8 +213,27 @@ def gestao_inicio(request):
             'publicacoes': PublicacaoTransparencia.objects.all()[:10],
             'projetos_acoes': ProjetoAcao.objects.all()[:10],
             'solicitacoes_pendentes': solicitacoes_pendentes,
+            'dashboard': {
+                'total_registros': total_registros,
+                'publicacoes': publicacoes_stats['total'],
+                'projetos_acoes': projetos_stats['total'],
+                'publicados': total_publicados,
+                'rascunhos': total_rascunhos,
+                'documentos': total_documentos,
+                'valor_publicado': (
+                    publicacoes_stats['valor_publicado'] or Decimal('0.00')
+                ),
+                'resumo_automatico': resumo_automatico,
+                'status_registros': status_registros,
+                'categorias_publicacoes': categorias_publicacoes,
+                'tipos_projetos': tipos_projetos,
+            },
         },
     )
+
+
+def _percentual(valor, total):
+    return round(valor * 100 / total) if total else 0
 
 
 @login_required(login_url='gestao_login')

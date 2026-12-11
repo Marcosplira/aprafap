@@ -39,6 +39,17 @@ Se a conta não for aprovada, entre em contato com a associação para esclarece
 4. Salve como rascunho para revisão. Marque **Publicado** somente depois da conferência.
 5. A publicação fica disponível no Portal da Transparência e na página inicial após ser publicada.
 
+## Usar o painel de resumo da gestão
+
+Ao entrar em `/gestao/`, a equipe encontra indicadores atualizados a partir dos cadastros existentes:
+
+- total de publicações, projetos/ações, itens publicados e rascunhos;
+- documentos anexados e soma dos valores informados em publicações publicadas;
+- gráficos por situação, categoria de publicação e tipo de projeto/ação;
+- um resumo automático dos volumes e categorias mais frequentes.
+
+Os gráficos incluem rascunhos, exceto quando o indicador disser que considera somente itens publicados. A soma de valores é apenas a soma dos valores informados em publicações marcadas como publicadas; não representa saldo bancário. O resumo é calculado localmente por regras e métricas, não usa IA generativa e não envia os dados do painel a serviços externos.
+
 ## Revisar ou corrigir informações
 
 No painel, use as listas de publicações e projetos/ações para abrir e editar os registros. Uma informação marcada como rascunho não é exibida nas páginas públicas. Antes de publicar documentos, confirme se podem ser divulgados e se não contêm dados pessoais que devam permanecer protegidos.

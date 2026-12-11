@@ -76,7 +76,7 @@ O portal busca contribuir para a transparência, organização documental e aces
 
 ### Projetos e ações
 
-A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
+A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. O painel mostra indicadores, gráficos por situação/categoria/tipo e um resumo automático local dos cadastros. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 

@@ -304,6 +304,56 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response['Location'].startswith('/gestao/entrar/'))
 
+    def test_staff_dashboard_summarizes_records_and_builds_chart_data(self):
+        staff_user = get_user_model().objects.create_user(
+            username='gerente-dashboard',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get('/gestao/')
+
+        self.assertEqual(response.status_code, 200)
+        dashboard = response.context['dashboard']
+        self.assertEqual(dashboard['total_registros'], 5)
+        self.assertEqual(dashboard['publicacoes'], 3)
+        self.assertEqual(dashboard['projetos_acoes'], 2)
+        self.assertEqual(dashboard['publicados'], 3)
+        self.assertEqual(dashboard['rascunhos'], 2)
+        self.assertEqual(dashboard['documentos'], 1)
+        self.assertEqual(dashboard['valor_publicado'], Decimal('2000.00'))
+        self.assertEqual(dashboard['status_registros'][0]['percentual'], 60)
+        self.assertEqual(dashboard['status_registros'][1]['percentual'], 40)
+        self.assertContains(response, 'Resumo inteligente dos cadastros')
+        self.assertContains(
+            response,
+            'Categoria mais cadastrada: Recursos financeiros',
+        )
+        self.assertContains(response, 'não envia informações a serviços externos')
+
+    def test_staff_dashboard_handles_empty_data_without_invalid_chart_values(self):
+        PublicacaoTransparencia.objects.all().delete()
+        ProjetoAcao.objects.all().delete()
+        staff_user = get_user_model().objects.create_user(
+            username='gerente-dashboard-vazio',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get('/gestao/')
+
+        self.assertEqual(response.status_code, 200)
+        dashboard = response.context['dashboard']
+        self.assertEqual(dashboard['total_registros'], 0)
+        self.assertEqual(dashboard['valor_publicado'], Decimal('0.00'))
+        self.assertEqual(
+            [item['percentual'] for item in dashboard['status_registros']],
+            [0, 0],
+        )
+        self.assertIn('Ainda não há cadastros', dashboard['resumo_automatico'])
+
     def test_non_staff_user_cannot_access_custom_management_area(self):
         user = get_user_model().objects.create_user(
             username='visitante',
