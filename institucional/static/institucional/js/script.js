@@ -38,6 +38,7 @@ if (
     assistantMessages
 ) {
     const managerSummary = assistant.dataset.managerSummary.trim();
+    const managerRecommendation = assistant.dataset.managerRecommendation.trim();
     const welcomeMessage = assistantMessages.querySelector("[data-assistant-welcome]");
     if (welcomeMessage) {
         const hour = new Date().getHours();
@@ -56,6 +57,7 @@ if (
             ? "max-w-[90%] self-end rounded-xl bg-green-800 p-3 text-sm text-white"
             : "max-w-[90%] self-start rounded-xl bg-green-100 p-3 text-sm text-green-950";
         const paragraph = document.createElement("p");
+        paragraph.className = "whitespace-pre-line";
         paragraph.textContent = text;
         message.appendChild(paragraph);
 
@@ -124,10 +126,30 @@ if (
         const asksAboutProjects = /projeto|acao|atividade|evento/.test(normalized);
         const asksAboutPublications = /publicac|document|recurso|contas|financeir/.test(normalized);
         const asksAboutSummary = /resum|indicador|grafic|dashboard/.test(normalized);
+        const asksForRecommendation = /proximo passo|sugest|recomend|orientac|como melhorar|o que devo fazer/.test(normalized);
 
-        if (asksAboutSummary) {
+        if (asksAboutSummary || asksForRecommendation) {
             if (managerSummary) {
-                return respond(`Resumo atual dos cadastros: ${managerSummary}`);
+                const details = [
+                    `Resumo dos cadastros:\n${managerSummary}`,
+                    managerRecommendation
+                        ? `Próximo passo recomendado:\n${managerRecommendation}`
+                        : "",
+                ].filter(Boolean).join("\n\n");
+                return respond(
+                    details,
+                    null,
+                    [
+                        {
+                            href: assistant.dataset.publicationAdminUrl,
+                            label: "Nova publicação",
+                        },
+                        {
+                            href: assistant.dataset.projectAdminUrl,
+                            label: "Novo projeto ou ação",
+                        },
+                    ],
+                );
             }
             return respond(
                 "O resumo detalhado dos cadastros fica na área de gestão e exige uma conta autorizada.",

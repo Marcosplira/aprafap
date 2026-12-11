@@ -1,23 +1,18 @@
 from decimal import Decimal
-from io import BytesIO
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from PIL import Image
 from qrcode.image.svg import SvgPathImage
 
 from .forms import ProjetoAcaoForm
 from .models import (
-    MAX_PROJETO_IMAGE_SIZE,
     ProjetoAcao,
     PublicacaoTransparencia,
     SolicitacaoAcesso,
-    validate_project_image_size,
 )
 
 
@@ -78,6 +73,7 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'Recurso para produção')
         self.assertContains(response, '💰')
         self.assertContains(response, 'data-manager-summary=""')
+        self.assertContains(response, 'data-manager-recommendation=""')
         self.assertNotContains(response, 'O painel reúne')
 
     def test_qr_code_returns_svg_for_the_site(self):
@@ -139,6 +135,8 @@ class TransparenciaDashboardTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'institucional/images/agricultura-familiar.jpeg')
+        self.assertNotContains(response, 'Registros visuais')
+        self.assertNotContains(response, 'id="galeria"')
         self.assertContains(response, 'Publicações recentes')
         self.assertContains(response, 'Recurso para produção')
         self.assertContains(response, 'Encontro de produtores')
@@ -342,15 +340,34 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(dashboard['status_registros'][1]['percentual'], 40)
         self.assertIn('conic-gradient(', dashboard['status_gradiente'])
         self.assertIn('conic-gradient(', dashboard['categorias_gradiente'])
-        self.assertContains(response, 'Resumo inteligente dos cadastros')
+        self.assertIn(
+            '3 publicações e 2 projetos ou ações',
+            dashboard['resumo_automatico'],
+        )
+        self.assertIn(
+            '3 registros publicados; 2 registros em rascunho',
+            dashboard['resumo_automatico'],
+        )
+        self.assertIn('R$ 2.000,00', dashboard['resumo_automatico'])
+        self.assertContains(response, 'Resumo e orientação dos cadastros')
         self.assertContains(response, 'Resumo dos cadastros')
         self.assertContains(response, 'data-manager-summary="O painel reúne')
+        self.assertContains(response, 'data-manager-recommendation="Revise 2 rascunhos')
         self.assertContains(response, 'role="img"')
         self.assertContains(
             response,
-            'Categoria mais cadastrada: Recursos financeiros',
+            'Categoria de publicação mais frequente: Recursos financeiros',
         )
-        self.assertContains(response, 'não envia informações a serviços externos')
+        self.assertContains(response, 'não enviam informações a serviços externos')
+        self.assertContains(response, 'O que devo fazer agora?')
+        self.assertContains(
+            response,
+            'aria-label="Excluir publicação: Recurso para produção"',
+        )
+        self.assertContains(
+            response,
+            'aria-label="Excluir projeto ou ação: Encontro de produtores"',
+        )
 
     def test_staff_dashboard_handles_empty_data_without_invalid_chart_values(self):
         PublicacaoTransparencia.objects.all().delete()
@@ -380,69 +397,47 @@ class TransparenciaDashboardTests(TestCase):
             dashboard['categorias_gradiente'],
             'conic-gradient(#e5e7eb 0% 100%)',
         )
-        self.assertIn('Ainda não há cadastros', dashboard['resumo_automatico'])
+        self.assertIn(
+            'Ainda não há publicações, projetos ou ações cadastrados',
+            dashboard['resumo_automatico'],
+        )
+        self.assertIn('Comece cadastrando uma iniciativa', dashboard['recomendacao'])
         self.assertContains(response, 'id="assistente-digital"')
 
-    def test_project_form_rejects_unsupported_video_links(self):
-        form_data = {
-            'titulo': 'Projeto de teste',
-            'tipo': 'projeto',
-            'resumo': 'Resumo de teste',
-            'video_url': 'https://youtu.be/video-exemplo',
-        }
-        valid_form = ProjetoAcaoForm(data=form_data)
-        self.assertTrue(valid_form.is_valid(), valid_form.errors)
-
-        for video_url in (
-            'https://videos.exemplo.org/video',
-            'http://youtube.com/watch?v=video-exemplo',
-        ):
-            with self.subTest(video_url=video_url):
-                form_data['video_url'] = video_url
-                invalid_form = ProjetoAcaoForm(data=form_data)
-                self.assertFalse(invalid_form.is_valid())
-                self.assertIn('video_url', invalid_form.errors)
-
-    def test_project_form_accepts_a_valid_uploaded_photo(self):
-        image_buffer = BytesIO()
-        Image.new('RGB', (1, 1), color='green').save(image_buffer, format='PNG')
-        image_upload = SimpleUploadedFile(
-            'projeto.png',
-            image_buffer.getvalue(),
-            content_type='image/png',
-        )
-        with TemporaryDirectory() as media_root:
-            with override_settings(MEDIA_ROOT=media_root):
-                form = ProjetoAcaoForm(
-                    data={
-                        'titulo': 'Projeto com foto',
-                        'tipo': 'projeto',
-                        'resumo': 'Resumo do projeto',
-                        'publicado': True,
-                    },
-                    files={'imagem': image_upload},
-                )
-                self.assertTrue(form.is_valid(), form.errors)
-                project = form.save()
-
-                response = self.client.get(
-                    reverse('projeto_imagem', args=[project.pk])
-                )
-
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(response['Content-Type'], 'image/png')
-                self.assertEqual(
-                    b''.join(response.streaming_content),
-                    image_buffer.getvalue(),
-                )
-
-    def test_unpublished_images_and_documents_are_not_served(self):
-        project = ProjetoAcao.objects.create(
-            titulo='Projeto em rascunho',
+    def test_staff_dashboard_summary_uses_singular_counts_and_specific_guidance(self):
+        PublicacaoTransparencia.objects.all().delete()
+        ProjetoAcao.objects.all().delete()
+        ProjetoAcao.objects.create(
+            titulo='Ação publicada',
             tipo='projeto',
-            resumo='Resumo de teste',
-            imagem='projetos/rascunho.png',
+            resumo='Resumo de teste.',
+            publicado=True,
         )
+        staff_user = get_user_model().objects.create_user(
+            username='gerente-resumo-singular',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get('/gestao/')
+
+        self.assertEqual(response.status_code, 200)
+        dashboard = response.context['dashboard']
+        self.assertIn(
+            '0 publicações e 1 projeto ou ação',
+            dashboard['resumo_automatico'],
+        )
+        self.assertIn(
+            '1 registro publicado; 0 registros em rascunho',
+            dashboard['resumo_automatico'],
+        )
+        self.assertIn(
+            'Não há publicações de transparência',
+            dashboard['recomendacao'],
+        )
+
+    def test_unpublished_documents_are_not_served(self):
         publication = PublicacaoTransparencia.objects.create(
             titulo='Documento em rascunho',
             categoria='prestacao',
@@ -451,14 +446,10 @@ class TransparenciaDashboardTests(TestCase):
             publicado=False,
         )
 
-        image_response = self.client.get(
-            reverse('projeto_imagem', args=[project.pk])
-        )
         document_response = self.client.get(
             reverse('documento_publicacao', args=[publication.pk])
         )
 
-        self.assertEqual(image_response.status_code, 404)
         self.assertEqual(document_response.status_code, 404)
 
     def test_published_document_is_served_as_download(self):
@@ -490,15 +481,11 @@ class TransparenciaDashboardTests(TestCase):
                     b'%PDF-1.4 conteudo de teste',
                 )
 
-    def test_project_photo_size_is_limited(self):
-        image_upload = SimpleUploadedFile(
-            'projeto.png',
-            b'x' * (MAX_PROJETO_IMAGE_SIZE + 1),
-            content_type='image/png',
-        )
+    def test_project_form_does_not_expose_photo_or_video_fields(self):
+        form = ProjetoAcaoForm()
 
-        with self.assertRaises(ValidationError):
-            validate_project_image_size(image_upload)
+        self.assertNotIn('imagem', form.fields)
+        self.assertNotIn('video_url', form.fields)
 
     def test_non_staff_user_cannot_access_custom_management_area(self):
         user = get_user_model().objects.create_user(
@@ -510,6 +497,66 @@ class TransparenciaDashboardTests(TestCase):
         response = self.client.get('/gestao/')
 
         self.assertEqual(response.status_code, 403)
+
+    def test_non_staff_user_cannot_delete_records(self):
+        user = get_user_model().objects.create_user(
+            username='visitante-exclusao',
+            password='senha-de-teste',
+        )
+        publication = PublicacaoTransparencia.objects.get(
+            titulo='Recurso para produção'
+        )
+        project = ProjetoAcao.objects.get(titulo='Encontro de produtores')
+        self.client.force_login(user)
+
+        publication_response = self.client.post(
+            reverse('gestao_publicacao_excluir', args=[publication.pk])
+        )
+        project_response = self.client.post(
+            reverse('gestao_projeto_excluir', args=[project.pk])
+        )
+
+        self.assertEqual(publication_response.status_code, 403)
+        self.assertEqual(project_response.status_code, 403)
+        self.assertTrue(
+            PublicacaoTransparencia.objects.filter(pk=publication.pk).exists()
+        )
+        self.assertTrue(ProjetoAcao.objects.filter(pk=project.pk).exists())
+
+    def test_staff_can_delete_records_only_with_post(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-exclusao',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        publication = PublicacaoTransparencia.objects.get(
+            titulo='Recurso para produção'
+        )
+        project = ProjetoAcao.objects.get(titulo='Encontro de produtores')
+        self.client.force_login(staff_user)
+
+        publication_url = reverse(
+            'gestao_publicacao_excluir',
+            args=[publication.pk],
+        )
+        project_url = reverse('gestao_projeto_excluir', args=[project.pk])
+
+        self.assertEqual(self.client.get(publication_url).status_code, 405)
+        self.assertEqual(self.client.get(project_url).status_code, 405)
+        self.assertTrue(
+            PublicacaoTransparencia.objects.filter(pk=publication.pk).exists()
+        )
+        self.assertTrue(ProjetoAcao.objects.filter(pk=project.pk).exists())
+
+        publication_response = self.client.post(publication_url)
+        project_response = self.client.post(project_url)
+
+        self.assertRedirects(publication_response, '/gestao/')
+        self.assertRedirects(project_response, '/gestao/')
+        self.assertFalse(
+            PublicacaoTransparencia.objects.filter(pk=publication.pk).exists()
+        )
+        self.assertFalse(ProjetoAcao.objects.filter(pk=project.pk).exists())
 
     def test_staff_can_create_publication_and_project_in_custom_area(self):
         staff_user = get_user_model().objects.create_user(

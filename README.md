@@ -263,7 +263,7 @@ Configure as variáveis de ambiente no painel da hospedagem:
 | `DATABASE_URL` | URL da instância PostgreSQL contratada |
 | `SITE_URL` | Endereço público canônico, por exemplo `https://seu-dominio.org.br`, usado no QR Code |
 
-O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos e fotos enviados pelo painel administrativo. Fotos de projetos aceitam JPG, PNG ou WebP de até 5 MB; vídeos são links HTTPS do YouTube ou Vimeo. As rotas públicas só entregam arquivos de registros publicados. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
+O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. As rotas públicas só entregam documentos de publicações que estejam marcadas como publicadas. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
 
 O painel administrativo permanece disponível para manutenção. A equipe também pode usar a área de gestão personalizada. O assistente digital nas páginas públicas responde perguntas frequentes localmente; não é um modelo generativo e não envia mensagens para serviços externos.
 

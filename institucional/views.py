@@ -1,5 +1,4 @@
 import csv
-import mimetypes
 from decimal import Decimal
 from functools import wraps
 from io import BytesIO
@@ -12,10 +11,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q, Sum
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     ProjetoAcaoForm,
@@ -63,25 +62,6 @@ def home(request):
 
 def documentacao(request):
     return render(request, 'institucional/documentacao.html')
-
-
-@require_GET
-def projeto_imagem(request, pk):
-    projeto = get_object_or_404(ProjetoAcao, pk=pk, publicado=True)
-    if not projeto.imagem:
-        raise Http404
-
-    content_type = (
-        mimetypes.guess_type(projeto.imagem.name)[0]
-        or 'application/octet-stream'
-    )
-    response = FileResponse(
-        projeto.imagem.open('rb'),
-        content_type=content_type,
-    )
-    response['X-Content-Type-Options'] = 'nosniff'
-    response['Cache-Control'] = 'public, max-age=3600'
-    return response
 
 
 @require_GET
@@ -148,6 +128,9 @@ def gestao_inicio(request):
     total_documentos = PublicacaoTransparencia.objects.exclude(
         documento=''
     ).count()
+    valor_publicado = (
+        publicacoes_stats['valor_publicado'] or Decimal('0.00')
+    )
 
     categorias_registradas = {
         item['categoria']: item['total']
@@ -214,17 +197,26 @@ def gestao_inicio(request):
 
     if not total_registros:
         resumo_automatico = (
-            'Ainda não há cadastros. Use os atalhos abaixo para adicionar '
-            'publicações ou projetos e ações; os registros só aparecem no '
-            'site público depois de publicados.'
+            'Ainda não há publicações, projetos ou ações cadastrados.'
+        )
+        recomendacao = (
+            'Comece cadastrando uma iniciativa ou publicação oficial. Revise '
+            'as informações antes de marcar o registro como publicado.'
         )
     else:
-        resumo_automatico = (
-            f'O painel reúne {publicacoes_stats["total"]} publicações e '
-            f'{projetos_stats["total"]} projetos/ações. '
-            f'{total_publicados} registros estão publicados e '
-            f'{total_rascunhos} estão em rascunho.'
-        )
+        resumo_partes = [
+            (
+                'O painel reúne '
+                f'{_quantidade(publicacoes_stats["total"], "publicação", "publicações")} '
+                'e '
+                f'{_quantidade(projetos_stats["total"], "projeto ou ação", "projetos ou ações")}.'
+            ),
+            (
+                'Situação: '
+                f'{_quantidade(total_publicados, "registro publicado", "registros publicados")}; '
+                f'{_quantidade(total_rascunhos, "registro em rascunho", "registros em rascunho")}.'
+            ),
+        ]
         total_categoria = max(categorias_registradas.values(), default=0)
         if total_categoria:
             categorias_em_destaque = [
@@ -233,20 +225,87 @@ def gestao_inicio(request):
                 if categorias_registradas.get(valor) == total_categoria
             ]
             if len(categorias_em_destaque) == 1:
-                resumo_automatico += (
-                    f' Categoria mais cadastrada: {categorias_em_destaque[0]} '
-                    f'({total_categoria}).'
+                resumo_partes.append(
+                    f'Categoria de publicação mais frequente: '
+                    f'{categorias_em_destaque[0]} '
+                    f'({_quantidade(total_categoria, "publicação", "publicações")}).'
                 )
             else:
-                resumo_automatico += (
-                    f' Categorias mais cadastradas: '
+                resumo_partes.append(
+                    f'Empate entre categorias de publicação: '
                     f'{", ".join(categorias_em_destaque)} '
-                    f'({total_categoria} cada).'
+                    f'({_quantidade(total_categoria, "publicação", "publicações")} em cada).'
+                )
+        total_tipo = max(tipos_registrados.values(), default=0)
+        if total_tipo:
+            tipos_em_destaque = [
+                nome
+                for valor, nome in ProjetoAcao.TIPOS
+                if tipos_registrados.get(valor) == total_tipo
+            ]
+            if len(tipos_em_destaque) == 1:
+                resumo_partes.append(
+                    f'Tipo de projeto/ação mais frequente: '
+                    f'{tipos_em_destaque[0]} '
+                    f'({_quantidade(total_tipo, "cadastro", "cadastros")}).'
+                )
+            else:
+                resumo_partes.append(
+                    f'Tipos de projeto/ação empatados: '
+                    f'{", ".join(tipos_em_destaque)} '
+                    f'({_quantidade(total_tipo, "cadastro", "cadastros")} cada).'
                 )
         if total_documentos:
-            resumo_automatico += (
-                f' Há {total_documentos} documento(s) anexado(s) '
+            resumo_partes.append(
+                'Há '
+                f'{_quantidade(total_documentos, "documento anexado", "documentos anexados")} '
                 'às publicações.'
+            )
+        else:
+            resumo_partes.append(
+                'Ainda não há documentos anexados às publicações.'
+            )
+
+        resumo_partes.append(
+            'Valor informado em publicações publicadas: '
+            f'R$ {_formatar_moeda(valor_publicado)}. '
+            'Esse total não representa saldo bancário.'
+        )
+        resumo_automatico = ' '.join(resumo_partes)
+
+        if total_rascunhos:
+            total_rascunhos_texto = _quantidade(
+                total_rascunhos,
+                'rascunho',
+                'rascunhos',
+            )
+            recomendacao = (
+                f'Revise {total_rascunhos_texto}: '
+                'confira títulos, datas e documentos e publique somente '
+                'informações verificadas.'
+            )
+        elif not publicacoes_stats['total']:
+            recomendacao = (
+                'Não há publicações de transparência. Se houver recursos, '
+                'prestação de contas ou documentos oficiais para divulgar, '
+                'cadastre-os após conferir as informações.'
+            )
+        elif not projetos_stats['total']:
+            recomendacao = (
+                'Ainda não há projetos ou ações cadastrados. Registre as '
+                'iniciativas confirmadas que a associação deseja divulgar.'
+            )
+        elif not total_documentos:
+            recomendacao = (
+                'Não há documentos anexados. Inclua comprovantes nas '
+                'publicações quando forem aplicáveis e autorizados para '
+                'divulgação.'
+            )
+        else:
+            recomendacao = (
+                'Os cadastros estão publicados e documentados. Continue '
+                'revisando datas, descrições e arquivos para manter o portal '
+                'atualizado.'
             )
 
     solicitacoes_pendentes = (
@@ -272,10 +331,9 @@ def gestao_inicio(request):
                 'publicados': total_publicados,
                 'rascunhos': total_rascunhos,
                 'documentos': total_documentos,
-                'valor_publicado': (
-                    publicacoes_stats['valor_publicado'] or Decimal('0.00')
-                ),
+                'valor_publicado': valor_publicado,
                 'resumo_automatico': resumo_automatico,
+                'recomendacao': recomendacao,
                 'status_registros': status_registros,
                 'status_gradiente': status_gradiente,
                 'categorias_publicacoes': categorias_publicacoes,
@@ -288,6 +346,14 @@ def gestao_inicio(request):
 
 def _percentual(valor, total):
     return round(valor * 100 / total) if total else 0
+
+
+def _quantidade(valor, singular, plural):
+    return f'{valor} {singular if valor == 1 else plural}'
+
+
+def _formatar_moeda(valor):
+    return f'{valor:,.2f}'.translate(str.maketrans({',': '.', '.': ','}))
 
 
 def _gradiente_pizza(itens):
@@ -387,6 +453,17 @@ def gestao_publicacao_editar(request, pk):
 
 @login_required(login_url='gestao_login')
 @staff_required
+@require_POST
+def gestao_publicacao_excluir(request, pk):
+    publicacao = get_object_or_404(PublicacaoTransparencia, pk=pk)
+    titulo = publicacao.titulo
+    publicacao.delete()
+    messages.success(request, f'A publicação “{titulo}” foi excluída.')
+    return redirect('gestao_inicio')
+
+
+@login_required(login_url='gestao_login')
+@staff_required
 def gestao_projeto_novo(request):
     return _salvar_formulario_gestao(
         request,
@@ -407,6 +484,17 @@ def gestao_projeto_editar(request, pk):
         'Editar projeto ou ação',
         instance=projeto,
     )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+@require_POST
+def gestao_projeto_excluir(request, pk):
+    projeto = get_object_or_404(ProjetoAcao, pk=pk)
+    titulo = projeto.titulo
+    projeto.delete()
+    messages.success(request, f'O projeto ou ação “{titulo}” foi excluído.')
+    return redirect('gestao_inicio')
 
 
 def _salvar_formulario_gestao(

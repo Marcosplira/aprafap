@@ -28,9 +28,8 @@ Se a conta não for aprovada, entre em contato com a associação para esclarece
 1. Entre na área da equipe.
 2. No painel, escolha **Novo projeto ou ação**.
 3. Informe título, tipo, resumo, descrição e datas disponíveis.
-4. Se tiver material autorizado, envie uma foto JPG, PNG ou WebP de até 5 MB e/ou informe o link HTTPS de um vídeo no YouTube ou Vimeo. O vídeo abre no serviço de origem.
-5. Salve como rascunho para revisar antes de divulgar. Marque **Publicado** somente quando o conteúdo e a autorização de uso estiverem confirmados.
-6. O registro publicado aparece na página inicial e passa a integrar a exportação de projetos e ações.
+4. Salve como rascunho para revisar antes de divulgar. Marque **Publicado** somente quando as informações estiverem conferidas.
+5. O registro publicado aparece na página inicial e passa a integrar a exportação de projetos e ações.
 
 ## Cadastrar uma publicação de transparência
 
@@ -47,10 +46,10 @@ Ao entrar em `/gestao/`, a equipe encontra indicadores atualizados a partir dos 
 - total de publicações, projetos/ações, itens publicados e rascunhos;
 - documentos anexados e soma dos valores informados em publicações publicadas;
 - gráficos por situação, categoria de publicação e tipo de projeto/ação;
-- um resumo automático dos volumes e categorias mais frequentes;
-- o assistente digital da gestão pode responder sobre esse mesmo resumo local; os dados não são enviados a serviços externos nem aparecem no assistente das páginas públicas.
+- um resumo automático com contagens, categorias e tipos mais frequentes, valores informados e recomendações de revisão;
+- o assistente digital da gestão explica o resumo e oferece atalhos para criar cadastros. Os dados não são enviados a serviços externos nem aparecem no assistente das páginas públicas.
 
-Os gráficos incluem rascunhos, exceto quando o indicador disser que considera somente itens publicados. A soma de valores é apenas a soma dos valores informados em publicações marcadas como publicadas; não representa saldo bancário. O resumo é calculado localmente por regras e métricas, não usa IA generativa e não envia os dados do painel a serviços externos.
+Os gráficos incluem rascunhos, exceto quando o indicador disser que considera somente itens publicados. A soma de valores é apenas a soma dos valores informados em publicações marcadas como publicadas; não representa saldo bancário. O resumo e as recomendações são calculados localmente por regras e métricas, não usam IA generativa e não enviam os dados do painel a serviços externos.
 
 ## Revisar ou corrigir informações
 

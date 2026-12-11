@@ -7,8 +7,8 @@
 - **Banco recomendado em produção:** PostgreSQL.
 - **Servidor WSGI:** Gunicorn.
 - **Arquivos estáticos:** WhiteNoise.
-- **Uploads:** documentos e fotos em `MEDIA_ROOT`, persistido no volume Docker `media_data`. Fotos de projetos aceitam JPG, PNG ou WebP com limite de 5 MB.
-- **Downloads públicos:** imagens e documentos são entregues por rotas Django que verificam se o registro está publicado; documentos são baixados como anexo.
+- **Uploads:** documentos em `MEDIA_ROOT`, persistido no volume Docker `media_data`.
+- **Downloads públicos:** documentos são entregues por rotas Django que verificam se a publicação está publicada e baixados como anexo.
 - **Serviços Docker:** aplicação web, banco PostgreSQL e, no perfil de produção, proxy Caddy com HTTPS automático. O PostgreSQL e o Gunicorn não publicam portas diretamente na internet.
 
 O fluxo de contas da equipe exige aprovação. O cadastro público cria uma conta inativa e sem privilégios; um superadministrador autenticado pode aprovar a solicitação. A aprovação concede `is_active` e `is_staff`, nunca `is_superuser`. Solicitações podem ser recusadas e removidas por um superadministrador. O envio de e-mail de confirmação ou de recuperação de senha não está configurado.
@@ -119,5 +119,4 @@ Consulte as instruções do [README](./README.md). Em resumo: `uv sync`, `uv run
 - Não habilite `DJANGO_DEBUG` em produção.
 - Restrinja acessos SSH, portas e permissões da VPS.
 - Revise documentos e dados pessoais antes de publicá-los no Portal da Transparência.
-- Publique somente fotos autorizadas. Vídeos são links HTTPS do YouTube ou Vimeo e abrem fora do portal; o sistema não hospeda nem incorpora vídeos externos.
 - O cadastro público cria somente solicitações pendentes; valide a identidade e a autorização da pessoa antes de aprovar.

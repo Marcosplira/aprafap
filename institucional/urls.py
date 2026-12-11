@@ -6,11 +6,6 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('documentacao/', views.documentacao, name='documentacao'),
-    path(
-        'projetos/<int:pk>/imagem/',
-        views.projeto_imagem,
-        name='projeto_imagem',
-    ),
     path('qrcode/', views.site_qrcode, name='site_qrcode'),
     path(
         'gestao/entrar/',
@@ -43,6 +38,11 @@ urlpatterns = [
         name='gestao_publicacao_editar',
     ),
     path(
+        'gestao/publicacoes/<int:pk>/excluir/',
+        views.gestao_publicacao_excluir,
+        name='gestao_publicacao_excluir',
+    ),
+    path(
         'gestao/projetos/novo/',
         views.gestao_projeto_novo,
         name='gestao_projeto_novo',
@@ -51,6 +51,11 @@ urlpatterns = [
         'gestao/projetos/<int:pk>/editar/',
         views.gestao_projeto_editar,
         name='gestao_projeto_editar',
+    ),
+    path(
+        'gestao/projetos/<int:pk>/excluir/',
+        views.gestao_projeto_excluir,
+        name='gestao_projeto_excluir',
     ),
     path(
         'gestao/sair/',

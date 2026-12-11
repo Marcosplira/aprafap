@@ -120,11 +120,29 @@
                       aria-hidden="true">✦</span>
                 <div>
                     <h2 id="resumo-automatico-titulo" class="text-xl font-bold text-green-950">
-                        Resumo inteligente dos cadastros
+                        Resumo e orientação dos cadastros
                     </h2>
                     <p class="mt-2 leading-relaxed text-gray-700">{{ dashboard.resumo_automatico }}</p>
+                    <div class="mt-4 rounded-lg border border-green-100 bg-green-50 p-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wide text-green-900">
+                            Próximo passo recomendado
+                        </h3>
+                        <p class="mt-1 text-sm leading-relaxed text-gray-700">
+                            {{ dashboard.recomendacao }}
+                        </p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="{% url 'gestao_publicacao_nova' %}"
+                               class="rounded-lg bg-green-800 px-3 py-2 text-sm font-bold text-white hover:bg-green-700">
+                                Nova publicação
+                            </a>
+                            <a href="{% url 'gestao_projeto_novo' %}"
+                               class="rounded-lg border border-green-800 px-3 py-2 text-sm font-bold text-green-900 hover:bg-white">
+                                Novo projeto ou ação
+                            </a>
+                        </div>
+                    </div>
                     <p class="mt-3 text-xs text-gray-500">
-                        Atualizado automaticamente com os dados do painel. O resumo usa regras e indicadores locais; não envia informações a serviços externos e não é gerado por uma IA generativa.
+                        Atualizado com os dados do painel. O resumo e as recomendações usam regras locais, não enviam informações a serviços externos e não são gerados por IA generativa.
                     </p>
                 </div>
             </div>
@@ -263,9 +281,25 @@
                                 {% endif %}
                             </td>
                             <td class="px-3 py-3 text-right">
-                                <a href="{% url 'gestao_publicacao_editar' item.pk %}" class="font-bold text-green-800 hover:underline">
-                                    Editar
-                                </a>
+                                <div class="inline-flex items-center gap-3">
+                                    <a href="{% url 'gestao_publicacao_editar' item.pk %}"
+                                       class="font-bold text-green-800 hover:underline">
+                                        Editar
+                                    </a>
+                                    <form method="post"
+                                          action="{% url 'gestao_publicacao_excluir' item.pk %}"
+                                          onsubmit="return confirm('Tem certeza de que deseja excluir esta publicação?')">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                aria-label="Excluir publicação: {{ item.titulo }}"
+                                                class="inline-flex items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                            </svg>
+                                            Excluir
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}
@@ -313,9 +347,25 @@
                                 {% endif %}
                             </td>
                             <td class="px-3 py-3 text-right">
-                                <a href="{% url 'gestao_projeto_editar' item.pk %}" class="font-bold text-green-800 hover:underline">
-                                    Editar
-                                </a>
+                                <div class="inline-flex items-center gap-3">
+                                    <a href="{% url 'gestao_projeto_editar' item.pk %}"
+                                       class="font-bold text-green-800 hover:underline">
+                                        Editar
+                                    </a>
+                                    <form method="post"
+                                          action="{% url 'gestao_projeto_excluir' item.pk %}"
+                                          onsubmit="return confirm('Tem certeza de que deseja excluir este projeto ou ação?')">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                aria-label="Excluir projeto ou ação: {{ item.titulo }}"
+                                                class="inline-flex items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                            </svg>
+                                            Excluir
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}
@@ -330,6 +380,6 @@
         </section>
     </main>
     {% include 'institucional/partials/assistente.html' %}
-    <script src="{% static 'institucional/js/script.js' %}?v=5"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=6"></script>
 </body>
 </html>
