@@ -37,12 +37,15 @@ if (
     assistantInput &&
     assistantMessages
 ) {
+    const managerSummary = assistant.dataset.managerSummary.trim();
     const welcomeMessage = assistantMessages.querySelector("[data-assistant-welcome]");
     if (welcomeMessage) {
         const hour = new Date().getHours();
         const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
         welcomeMessage.textContent =
-            `${greeting}! Posso ajudar você a encontrar publicações, projetos e informações sobre o portal.`;
+            managerSummary
+                ? `${greeting}! Posso resumir os cadastros, ajudar com publicações e abrir os atalhos da gestão.`
+                : `${greeting}! Posso ajudar você a encontrar publicações, projetos e informações sobre o portal.`;
     }
 
     let waitingForSignupChoice = false;
@@ -120,6 +123,20 @@ if (
         const asksToManage = /cadastr|editar|gerenciar|publicar|rascunho|painel/.test(normalized);
         const asksAboutProjects = /projeto|acao|atividade|evento/.test(normalized);
         const asksAboutPublications = /publicac|document|recurso|contas|financeir/.test(normalized);
+        const asksAboutSummary = /resum|indicador|grafic|dashboard/.test(normalized);
+
+        if (asksAboutSummary) {
+            if (managerSummary) {
+                return respond(`Resumo atual dos cadastros: ${managerSummary}`);
+            }
+            return respond(
+                "O resumo detalhado dos cadastros fica na área de gestão e exige uma conta autorizada.",
+                {
+                    href: assistant.dataset.managementUrl,
+                    label: "Acessar área da equipe",
+                },
+            );
+        }
 
         if (waitingForSignupChoice && /^(sim|preciso|precisa|quero|pode|claro|ajuda)\b/.test(normalized)) {
             waitingForSignupChoice = false;

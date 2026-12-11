@@ -239,7 +239,7 @@
                 {% endif %}
 
                 {% if item.documento %}
-                <a href="{{ item.documento.url }}"
+                <a href="{% url 'documento_publicacao' item.pk %}"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 bg-green-800 text-white text-sm font-bold px-4 py-2 rounded-lg hover:bg-green-700">
@@ -282,7 +282,7 @@
 
     {% include 'institucional/partials/assistente.html' %}
 
-    <script src="{% static 'institucional/js/script.js' %}?v=4"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=5"></script>
 
 </body>
 </html>

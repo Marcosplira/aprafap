@@ -52,6 +52,8 @@ class ProjetoAcaoForm(AreaRestritaModelForm):
             'tipo',
             'resumo',
             'descricao',
+            'imagem',
+            'video_url',
             'data_inicio',
             'data_fim',
             'publicado',
@@ -61,9 +63,22 @@ class ProjetoAcaoForm(AreaRestritaModelForm):
                 'placeholder': 'Resumo curto que aparecerá no site',
             }),
             'descricao': forms.Textarea(attrs={'rows': 4}),
+            'video_url': forms.URLInput(attrs={
+                'placeholder': 'https://youtu.be/...',
+            }),
             'data_inicio': forms.DateInput(attrs={'type': 'date'}),
             'data_fim': forms.DateInput(attrs={'type': 'date'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['imagem'].help_text = (
+            'Opcional. Envie uma foto autorizada em JPG, PNG ou WebP, '
+            'com até 5 MB.'
+        )
+        self.fields['video_url'].help_text = (
+            'Opcional. Informe um link HTTPS do YouTube ou Vimeo.'
+        )
 
 
 class SolicitacaoAcessoForm(UserCreationForm):

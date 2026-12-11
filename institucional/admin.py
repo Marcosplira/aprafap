@@ -14,6 +14,9 @@ class ProjetoAcaoAdmin(admin.ModelAdmin):
         ('Informações', {
             'fields': ('titulo', 'tipo', 'resumo', 'descricao'),
         }),
+        ('Mídia', {
+            'fields': ('imagem', 'video_url'),
+        }),
         ('Período', {
             'fields': ('data_inicio', 'data_fim'),
         }),

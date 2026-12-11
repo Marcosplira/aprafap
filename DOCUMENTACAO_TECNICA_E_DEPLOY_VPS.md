@@ -7,8 +7,9 @@
 - **Banco recomendado em produção:** PostgreSQL.
 - **Servidor WSGI:** Gunicorn.
 - **Arquivos estáticos:** WhiteNoise.
-- **Documentos enviados:** `MEDIA_ROOT` persistido no volume Docker `media_data`.
-- **Serviços Docker:** aplicação web e banco PostgreSQL. O PostgreSQL não publica uma porta na internet.
+- **Uploads:** documentos e fotos em `MEDIA_ROOT`, persistido no volume Docker `media_data`. Fotos de projetos aceitam JPG, PNG ou WebP com limite de 5 MB.
+- **Downloads públicos:** imagens e documentos são entregues por rotas Django que verificam se o registro está publicado; documentos são baixados como anexo.
+- **Serviços Docker:** aplicação web, banco PostgreSQL e, no perfil de produção, proxy Caddy com HTTPS automático. O PostgreSQL e o Gunicorn não publicam portas diretamente na internet.
 
 O fluxo de contas da equipe exige aprovação. O cadastro público cria uma conta inativa e sem privilégios; um superadministrador autenticado pode aprovar a solicitação. A aprovação concede `is_active` e `is_staff`, nunca `is_superuser`. Solicitações podem ser recusadas e removidas por um superadministrador. O envio de e-mail de confirmação ou de recuperação de senha não está configurado.
 
@@ -52,10 +53,11 @@ Os dados do PostgreSQL e os arquivos enviados ficam em volumes nomeados. `docker
 ### 1. Preparar o servidor
 
 - Use uma VPS Linux mantida e atualizada, com Docker Engine e Compose v2.
-- Configure o domínio no provedor de DNS para apontar para o IP da VPS.
+- Configure o registro DNS `A` do domínio real para o IPv4 público da VPS. Configure também `AAAA` somente se a VPS tiver IPv6 público funcionando.
+- Libere as portas TCP `80` e `443` no firewall da VPS e no provedor. A porta `443/udp` é opcional para HTTP/3.
 - Clone o repositório em um diretório restrito da VPS.
-- Configure um proxy reverso com HTTPS (por exemplo, Nginx com certificado TLS). O Compose publica o Gunicorn somente em `127.0.0.1`, para que o serviço web não fique exposto diretamente.
-- Faça o proxy encaminhar o tráfego para `http://127.0.0.1:8000`, incluindo `Host` e `X-Forwarded-Proto`.
+- O perfil `production` inicia o Caddy como proxy reverso, solicita e renova certificados HTTPS automaticamente e encaminha tráfego para o container web. Não instale outro serviço ocupando as portas `80` ou `443`.
+- O Gunicorn continua restrito a `127.0.0.1`; o PostgreSQL não tem porta publicada.
 
 ### 2. Configurar segredos e endereços
 
@@ -71,6 +73,7 @@ Crie `.env` na VPS, usando `.env.example` como referência. O arquivo `.env` est
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Origem HTTPS completa, por exemplo `https://portal.exemplo.org.br` |
 | `DJANGO_SECURE_SSL_REDIRECT` | `true` quando o HTTPS do proxy estiver corretamente configurado |
 | `DJANGO_SECURE_HSTS_SECONDS` | Configure somente após validar HTTPS em todos os acessos |
+| `SITE_DOMAIN` | Domínio público sem protocolo, usado pelo Caddy para servir o site e emitir o certificado |
 | `SITE_URL` | URL canônica HTTPS do site; também define o destino do QR Code |
 | `WEB_PORT` | Porta local do Gunicorn; normalmente `8000` |
 
@@ -79,12 +82,13 @@ Se a senha do PostgreSQL contiver caracteres especiais, codifique-os corretament
 ### 3. Construir e iniciar
 
 ```sh
-docker compose up --build -d
+docker compose --profile production up --build -d
 docker compose ps
 docker compose logs --tail=100 web
+docker compose logs --tail=100 caddy
 ```
 
-O entrypoint do container aplica migrações antes de iniciar o Gunicorn. Use uma única instância de `web` com esse fluxo automático; para escalar, retire a migração do entrypoint e aplique-a uma única vez como etapa controlada de deploy.
+O entrypoint do container aplica migrações antes de iniciar o Gunicorn. Use uma única instância de `web` com esse fluxo automático; para escalar, retire a migração do entrypoint e aplique-a uma única vez como etapa controlada de deploy. O Caddy só consegue emitir o certificado quando o domínio real já resolve para a VPS e as portas necessárias estão acessíveis.
 
 Crie o superadministrador inicial:
 
@@ -92,7 +96,7 @@ Crie o superadministrador inicial:
 docker compose exec web uv run --no-sync python manage.py createsuperuser
 ```
 
-Depois, teste a página inicial, o login da equipe, o Portal da Transparência, os arquivos públicos e a leitura do QR Code. O domínio só estará disponível quando DNS, proxy HTTPS, VPS e variáveis estiverem configurados pelo titular.
+Depois, teste `https://<SITE_DOMAIN>/`, o login da equipe, o Portal da Transparência, os arquivos públicos e a leitura do QR Code. O domínio só estará disponível quando o DNS, o firewall, a VPS e as variáveis estiverem configurados pelo titular.
 
 ## Atualizações e dados persistentes
 
@@ -115,4 +119,5 @@ Consulte as instruções do [README](./README.md). Em resumo: `uv sync`, `uv run
 - Não habilite `DJANGO_DEBUG` em produção.
 - Restrinja acessos SSH, portas e permissões da VPS.
 - Revise documentos e dados pessoais antes de publicá-los no Portal da Transparência.
+- Publique somente fotos autorizadas. Vídeos são links HTTPS do YouTube ou Vimeo e abrem fora do portal; o sistema não hospeda nem incorpora vídeos externos.
 - O cadastro público cria somente solicitações pendentes; valide a identidade e a autorização da pessoa antes de aprovar.

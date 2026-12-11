@@ -1,11 +1,24 @@
 from decimal import Decimal
+from io import BytesIO
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from PIL import Image
 from qrcode.image.svg import SvgPathImage
 
-from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
+from .forms import ProjetoAcaoForm
+from .models import (
+    MAX_PROJETO_IMAGE_SIZE,
+    ProjetoAcao,
+    PublicacaoTransparencia,
+    SolicitacaoAcesso,
+    validate_project_image_size,
+)
 
 
 @override_settings(STORAGES={
@@ -64,6 +77,8 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.context['dashboard']['documentos'], 1)
         self.assertContains(response, 'Recurso para produção')
         self.assertContains(response, '💰')
+        self.assertContains(response, 'data-manager-summary=""')
+        self.assertNotContains(response, 'O painel reúne')
 
     def test_qr_code_returns_svg_for_the_site(self):
         response = self.client.get('/qrcode/')
@@ -325,7 +340,12 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(dashboard['valor_publicado'], Decimal('2000.00'))
         self.assertEqual(dashboard['status_registros'][0]['percentual'], 60)
         self.assertEqual(dashboard['status_registros'][1]['percentual'], 40)
+        self.assertIn('conic-gradient(', dashboard['status_gradiente'])
+        self.assertIn('conic-gradient(', dashboard['categorias_gradiente'])
         self.assertContains(response, 'Resumo inteligente dos cadastros')
+        self.assertContains(response, 'Resumo dos cadastros')
+        self.assertContains(response, 'data-manager-summary="O painel reúne')
+        self.assertContains(response, 'role="img"')
         self.assertContains(
             response,
             'Categoria mais cadastrada: Recursos financeiros',
@@ -352,7 +372,133 @@ class TransparenciaDashboardTests(TestCase):
             [item['percentual'] for item in dashboard['status_registros']],
             [0, 0],
         )
+        self.assertEqual(
+            dashboard['status_gradiente'],
+            'conic-gradient(#e5e7eb 0% 100%)',
+        )
+        self.assertEqual(
+            dashboard['categorias_gradiente'],
+            'conic-gradient(#e5e7eb 0% 100%)',
+        )
         self.assertIn('Ainda não há cadastros', dashboard['resumo_automatico'])
+        self.assertContains(response, 'id="assistente-digital"')
+
+    def test_project_form_rejects_unsupported_video_links(self):
+        form_data = {
+            'titulo': 'Projeto de teste',
+            'tipo': 'projeto',
+            'resumo': 'Resumo de teste',
+            'video_url': 'https://youtu.be/video-exemplo',
+        }
+        valid_form = ProjetoAcaoForm(data=form_data)
+        self.assertTrue(valid_form.is_valid(), valid_form.errors)
+
+        for video_url in (
+            'https://videos.exemplo.org/video',
+            'http://youtube.com/watch?v=video-exemplo',
+        ):
+            with self.subTest(video_url=video_url):
+                form_data['video_url'] = video_url
+                invalid_form = ProjetoAcaoForm(data=form_data)
+                self.assertFalse(invalid_form.is_valid())
+                self.assertIn('video_url', invalid_form.errors)
+
+    def test_project_form_accepts_a_valid_uploaded_photo(self):
+        image_buffer = BytesIO()
+        Image.new('RGB', (1, 1), color='green').save(image_buffer, format='PNG')
+        image_upload = SimpleUploadedFile(
+            'projeto.png',
+            image_buffer.getvalue(),
+            content_type='image/png',
+        )
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                form = ProjetoAcaoForm(
+                    data={
+                        'titulo': 'Projeto com foto',
+                        'tipo': 'projeto',
+                        'resumo': 'Resumo do projeto',
+                        'publicado': True,
+                    },
+                    files={'imagem': image_upload},
+                )
+                self.assertTrue(form.is_valid(), form.errors)
+                project = form.save()
+
+                response = self.client.get(
+                    reverse('projeto_imagem', args=[project.pk])
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response['Content-Type'], 'image/png')
+                self.assertEqual(
+                    b''.join(response.streaming_content),
+                    image_buffer.getvalue(),
+                )
+
+    def test_unpublished_images_and_documents_are_not_served(self):
+        project = ProjetoAcao.objects.create(
+            titulo='Projeto em rascunho',
+            tipo='projeto',
+            resumo='Resumo de teste',
+            imagem='projetos/rascunho.png',
+        )
+        publication = PublicacaoTransparencia.objects.create(
+            titulo='Documento em rascunho',
+            categoria='prestacao',
+            descricao='Documento ainda não publicado.',
+            documento='transparencia/rascunho.pdf',
+            publicado=False,
+        )
+
+        image_response = self.client.get(
+            reverse('projeto_imagem', args=[project.pk])
+        )
+        document_response = self.client.get(
+            reverse('documento_publicacao', args=[publication.pk])
+        )
+
+        self.assertEqual(image_response.status_code, 404)
+        self.assertEqual(document_response.status_code, 404)
+
+    def test_published_document_is_served_as_download(self):
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                publication = PublicacaoTransparencia.objects.create(
+                    titulo='Prestação publicada',
+                    categoria='prestacao',
+                    descricao='Documento público.',
+                    documento=SimpleUploadedFile(
+                        'prestacao.pdf',
+                        b'%PDF-1.4 conteudo de teste',
+                        content_type='application/pdf',
+                    ),
+                    publicado=True,
+                )
+
+                response = self.client.get(
+                    reverse(
+                        'documento_publicacao',
+                        args=[publication.pk],
+                    )
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('attachment', response['Content-Disposition'])
+                self.assertEqual(
+                    b''.join(response.streaming_content),
+                    b'%PDF-1.4 conteudo de teste',
+                )
+
+    def test_project_photo_size_is_limited(self):
+        image_upload = SimpleUploadedFile(
+            'projeto.png',
+            b'x' * (MAX_PROJETO_IMAGE_SIZE + 1),
+            content_type='image/png',
+        )
+
+        with self.assertRaises(ValidationError):
+            validate_project_image_size(image_upload)
 
     def test_non_staff_user_cannot_access_custom_management_area(self):
         user = get_user_model().objects.create_user(

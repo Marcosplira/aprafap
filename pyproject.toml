@@ -6,6 +6,7 @@ dependencies = [
     "Django>=6.1,<6.2",
     "dj-database-url>=2.3,<4",
     "gunicorn>=23,<24",
+    "pillow>=11,<13",
     "psycopg[binary]>=3.2,<4",
     "qrcode>=8.2,<9",
     "whitenoise>=6.9,<7",

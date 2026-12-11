@@ -298,7 +298,13 @@
 
                 <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {% for projeto in projetos_acoes %}
-                    <article class="bg-white p-8 rounded-xl shadow">
+                    <article class="overflow-hidden rounded-xl bg-white p-8 shadow">
+                        {% if projeto.imagem %}
+                        <img src="{% url 'projeto_imagem' projeto.pk %}"
+                             alt="Foto do projeto ou ação: {{ projeto.titulo }}"
+                             loading="lazy"
+                             class="-mx-8 -mt-8 mb-6 h-52 w-[calc(100%+4rem)] object-cover">
+                        {% endif %}
                         <div class="text-4xl mb-4" aria-hidden="true">
                             {% if projeto.tipo == "projeto" %}📌{% elif projeto.tipo == "atividade" %}🤝{% else %}📅{% endif %}
                         </div>
@@ -307,6 +313,14 @@
                         </span>
                         <h3 class="text-xl font-bold mb-3 mt-4 text-gray-900">{{ projeto.titulo }}</h3>
                         <p class="text-gray-600 leading-relaxed">{{ projeto.resumo }}</p>
+                        {% if projeto.video_url %}
+                        <a href="{{ projeto.video_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="mt-4 inline-flex font-semibold text-green-800 hover:underline">
+                            Assistir vídeo <span aria-hidden="true" class="ml-1">↗</span>
+                        </a>
+                        {% endif %}
                         {% if projeto.data_inicio %}
                         <p class="mt-4 text-sm font-medium text-green-900">
                             Início: {{ projeto.data_inicio|date:"d/m/Y" }}
@@ -498,7 +512,7 @@
 
     {% include 'institucional/partials/assistente.html' %}
 
-    <script src="{% static 'institucional/js/script.js' %}?v=4"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=5"></script>
 
 </body>
 

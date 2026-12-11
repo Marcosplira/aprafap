@@ -1,6 +1,43 @@
+from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
+
+
+MAX_PROJETO_IMAGE_SIZE = 5 * 1024 * 1024
+VIDEO_HOSTS = {
+    'youtube.com',
+    'www.youtube.com',
+    'm.youtube.com',
+    'youtu.be',
+    'vimeo.com',
+    'www.vimeo.com',
+    'player.vimeo.com',
+}
+
+
+def validate_project_image_size(image):
+    if image.size > MAX_PROJETO_IMAGE_SIZE:
+        raise ValidationError('A foto deve ter no máximo 5 MB.')
+
+
+def validate_video_url(value):
+    try:
+        parsed_url = urlsplit(value)
+    except ValueError as error:
+        raise ValidationError(
+            'Informe um link válido do YouTube ou Vimeo.'
+        ) from error
+
+    if (
+        parsed_url.scheme != 'https'
+        or parsed_url.hostname not in VIDEO_HOSTS
+    ):
+        raise ValidationError(
+            'Use um link HTTPS do YouTube ou Vimeo para o vídeo.'
+        )
 
 
 class ProjetoAcao(models.Model):
@@ -14,6 +51,23 @@ class ProjetoAcao(models.Model):
     tipo = models.CharField(max_length=20, choices=TIPOS)
     resumo = models.CharField(max_length=280)
     descricao = models.TextField(blank=True)
+    imagem = models.ImageField(
+        'Foto',
+        upload_to='projetos/',
+        blank=True,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=('jpg', 'jpeg', 'png', 'webp')
+            ),
+            validate_project_image_size,
+        ],
+    )
+    video_url = models.URLField(
+        'Link do vídeo',
+        max_length=500,
+        blank=True,
+        validators=[validate_video_url],
+    )
     data_inicio = models.DateField(blank=True, null=True)
     data_fim = models.DateField(blank=True, null=True)
     publicado = models.BooleanField(default=False)

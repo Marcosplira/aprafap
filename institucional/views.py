@@ -1,4 +1,5 @@
 import csv
+import mimetypes
 from decimal import Decimal
 from functools import wraps
 from io import BytesIO
@@ -11,9 +12,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_GET
 
 from .forms import (
     ProjetoAcaoForm,
@@ -61,6 +63,44 @@ def home(request):
 
 def documentacao(request):
     return render(request, 'institucional/documentacao.html')
+
+
+@require_GET
+def projeto_imagem(request, pk):
+    projeto = get_object_or_404(ProjetoAcao, pk=pk, publicado=True)
+    if not projeto.imagem:
+        raise Http404
+
+    content_type = (
+        mimetypes.guess_type(projeto.imagem.name)[0]
+        or 'application/octet-stream'
+    )
+    response = FileResponse(
+        projeto.imagem.open('rb'),
+        content_type=content_type,
+    )
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+
+@require_GET
+def documento_publicacao(request, pk):
+    publicacao = get_object_or_404(
+        PublicacaoTransparencia,
+        pk=pk,
+        publicado=True,
+    )
+    if not publicacao.documento:
+        raise Http404
+
+    response = FileResponse(
+        publicacao.documento.open('rb'),
+        as_attachment=True,
+    )
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'no-store'
+    return response
 
 
 def solicitar_acesso(request):
@@ -115,16 +155,26 @@ def gestao_inicio(request):
             total=Count('pk')
         )
     }
+    cores_categorias = (
+        '#15803d',
+        '#059669',
+        '#0d9488',
+        '#ca8a04',
+        '#ea580c',
+    )
     categorias_publicacoes = [
         {
             'nome': nome,
             'total': categorias_registradas.get(valor, 0),
+            'cor_grafico': cores_categorias[indice],
             'percentual': _percentual(
                 categorias_registradas.get(valor, 0),
                 publicacoes_stats['total'],
             ),
         }
-        for valor, nome in PublicacaoTransparencia.CATEGORIAS
+        for indice, (valor, nome) in enumerate(
+            PublicacaoTransparencia.CATEGORIAS
+        )
     ]
 
     tipos_registrados = {
@@ -150,15 +200,17 @@ def gestao_inicio(request):
             'nome': 'Publicados',
             'total': total_publicados,
             'percentual': _percentual(total_publicados, total_registros),
-            'cor': 'bg-green-700',
+            'cor_grafico': '#15803d',
         },
         {
             'nome': 'Em rascunho',
             'total': total_rascunhos,
             'percentual': _percentual(total_rascunhos, total_registros),
-            'cor': 'bg-amber-500',
+            'cor_grafico': '#f59e0b',
         },
     ]
+    status_gradiente = _gradiente_pizza(status_registros)
+    categorias_gradiente = _gradiente_pizza(categorias_publicacoes)
 
     if not total_registros:
         resumo_automatico = (
@@ -225,7 +277,9 @@ def gestao_inicio(request):
                 ),
                 'resumo_automatico': resumo_automatico,
                 'status_registros': status_registros,
+                'status_gradiente': status_gradiente,
                 'categorias_publicacoes': categorias_publicacoes,
+                'categorias_gradiente': categorias_gradiente,
                 'tipos_projetos': tipos_projetos,
             },
         },
@@ -234,6 +288,27 @@ def gestao_inicio(request):
 
 def _percentual(valor, total):
     return round(valor * 100 / total) if total else 0
+
+
+def _gradiente_pizza(itens):
+    total = sum(item['total'] for item in itens)
+    if not total:
+        return 'conic-gradient(#e5e7eb 0% 100%)'
+
+    fatias = [item for item in itens if item['total']]
+    partes = []
+    inicio = 0.0
+    for indice, item in enumerate(fatias):
+        fim = (
+            100.0
+            if indice == len(fatias) - 1
+            else inicio + item['total'] * 100 / total
+        )
+        partes.append(
+            f'{item["cor_grafico"]} {inicio:.2f}% {fim:.2f}%'
+        )
+        inicio = fim
+    return f'conic-gradient({", ".join(partes)})'
 
 
 @login_required(login_url='gestao_login')

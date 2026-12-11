@@ -243,6 +243,8 @@ uv run python manage.py runserver
 
 O PostgreSQL e os documentos enviados ficam em volumes Docker. Consulte a [documentação técnica de deploy em VPS](./DOCUMENTACAO_TECNICA_E_DEPLOY_VPS.md) antes de publicar; não use os segredos do `.env.example` em produção.
 
+Para VPS com domínio e DNS configurados, configure as variáveis de produção no `.env` e inicie com `docker compose --profile production up --build -d`. O perfil de produção usa Caddy para HTTPS automático; o domínio precisa resolver para a VPS e as portas 80/443 precisam estar liberadas.
+
 ## Publicação em hospedagem
 
 O projeto pode ser publicado em um serviço compatível com Python e PostgreSQL. Para gerar uma URL temporária, crie um serviço web conectado ao repositório e use:
@@ -259,13 +261,13 @@ Configure as variáveis de ambiente no painel da hospedagem:
 | `DJANGO_ALLOWED_HOSTS` | O hostname da URL fornecida pela hospedagem |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | A origem HTTPS completa, por exemplo `https://seu-site.exemplo.com` |
 | `DATABASE_URL` | URL da instância PostgreSQL contratada |
-| `SITE_URL` | Endereço público canônico, por exemplo `https://aprafap.org.br`, usado no QR Code |
+| `SITE_URL` | Endereço público canônico, por exemplo `https://seu-dominio.org.br`, usado no QR Code |
 
-O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
+O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos e fotos enviados pelo painel administrativo. Fotos de projetos aceitam JPG, PNG ou WebP de até 5 MB; vídeos são links HTTPS do YouTube ou Vimeo. As rotas públicas só entregam arquivos de registros publicados. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
 
 O painel administrativo permanece disponível para manutenção. A equipe também pode usar a área de gestão personalizada. O assistente digital nas páginas públicas responde perguntas frequentes localmente; não é um modelo generativo e não envia mensagens para serviços externos.
 
-O domínio `aprafap.org.br` informado ainda precisa ser registrado pelo titular e apontado para a hospedagem. Não compartilhe senhas ou chaves secretas no repositório.
+O domínio real precisa ser confirmado pelo titular e apontado para a hospedagem antes de o site ficar acessível publicamente. Não compartilhe senhas ou chaves secretas no repositório.
 
 ## Fundamentação legal
 
