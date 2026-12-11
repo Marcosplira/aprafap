@@ -98,6 +98,47 @@ class TransparenciaDashboardTests(TestCase):
             border=4,
         )
 
+    @override_settings(SITE_URL='https://aprafap.org.br')
+    @patch('institucional.views.qrcode.make')
+    def test_project_qr_code_targets_its_public_detail_page(self, make_qr):
+        make_qr.return_value.save.side_effect = lambda output: output.write(b'<svg/>')
+        project = ProjetoAcao.objects.get(titulo='Encontro de produtores')
+
+        response = self.client.get(
+            reverse('projeto_qrcode', args=[project.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'image/svg+xml')
+        self.assertEqual(response.content, b'<svg/>')
+        make_qr.assert_called_once_with(
+            f'https://aprafap.org.br/projetos-acoes/{project.pk}/',
+            image_factory=SvgPathImage,
+            box_size=6,
+            border=4,
+        )
+
+    def test_public_project_detail_only_shows_published_projects(self):
+        published_project = ProjetoAcao.objects.get(
+            titulo='Encontro de produtores'
+        )
+        draft_project = ProjetoAcao.objects.get(titulo='Ação em preparação')
+
+        response = self.client.get(
+            reverse('projeto_publico', args=[published_project.pk])
+        )
+        draft_response = self.client.get(
+            reverse('projeto_publico', args=[draft_project.pk])
+        )
+        draft_qr_response = self.client.get(
+            reverse('projeto_qrcode', args=[draft_project.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Encontro de produtores')
+        self.assertEqual(draft_response.status_code, 404)
+        self.assertEqual(draft_qr_response.status_code, 404)
+
     def test_csv_export_respects_filters_and_neutralizes_formulas(self):
         response = self.client.get(
             '/transparencia/exportar/',
@@ -360,6 +401,8 @@ class TransparenciaDashboardTests(TestCase):
         )
         self.assertContains(response, 'não enviam informações a serviços externos')
         self.assertContains(response, 'O que devo fazer agora?')
+        self.assertContains(response, reverse('gestao_projetos'))
+        self.assertContains(response, reverse('gestao_projetos_etiquetas'))
         self.assertContains(
             response,
             'aria-label="Excluir publicação: Recurso para produção"',
@@ -495,8 +538,50 @@ class TransparenciaDashboardTests(TestCase):
         self.client.force_login(user)
 
         response = self.client.get('/gestao/')
+        projects_response = self.client.get(reverse('gestao_projetos'))
 
         self.assertEqual(response.status_code, 403)
+        self.assertEqual(projects_response.status_code, 403)
+
+    def test_staff_can_search_and_filter_project_management_list(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-projetos-filtro',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(
+            reverse('gestao_projetos'),
+            {
+                'q': 'Encontro',
+                'status': 'publicados',
+                'tipo': 'atividade',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['projetos'].paginator.count, 1)
+        self.assertContains(response, 'Encontro de produtores')
+        self.assertNotContains(response, 'Ação em preparação')
+
+    def test_staff_can_open_printable_qr_labels_for_published_projects(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-etiquetas',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(reverse('gestao_projetos_etiquetas'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Encontro de produtores')
+        self.assertContains(response, reverse(
+            'projeto_qrcode',
+            args=[ProjetoAcao.objects.get(titulo='Encontro de produtores').pk],
+        ))
+        self.assertNotContains(response, 'Ação em preparação')
 
     def test_non_staff_user_cannot_delete_records(self):
         user = get_user_model().objects.create_user(

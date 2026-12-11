@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiquetas QR | Gestão APRAFAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'institucional/css/style.css' %}">
+    <style>
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .qr-labels {
+                gap: 8mm;
+            }
+
+            .qr-label {
+                break-inside: avoid;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+    <main class="mx-auto max-w-5xl px-6 py-8">
+        <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'gestao_projetos' %}" class="font-semibold text-green-800 hover:underline">
+                ← Voltar aos projetos e ações
+            </a>
+            <button type="button"
+                    onclick="window.print()"
+                    class="inline-flex items-center gap-2 rounded-lg bg-green-800 px-5 py-3 font-bold text-white hover:bg-green-700">
+                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" />
+                </svg>
+                Imprimir etiquetas
+            </button>
+        </div>
+
+        <header class="mb-6">
+            <p class="text-sm font-bold uppercase tracking-wider text-green-700">APRAFAP · Agricultura familiar</p>
+            <h1 class="mt-1 text-3xl font-bold text-green-950">QR codes dos projetos publicados</h1>
+            <p class="mt-2 text-gray-600">
+                Cada código abre diretamente a iniciativa correspondente no site público.
+                Use as opções de impressão do navegador para salvar em PDF ou imprimir.
+            </p>
+            <p class="mt-2 text-sm font-semibold text-gray-700">
+                {{ projetos|length }} etiqueta{{ projetos|length|pluralize:"s" }} disponível{{ projetos|length|pluralize:"is" }}.
+            </p>
+        </header>
+
+        {% if projetos %}
+        <section class="qr-labels grid gap-4 sm:grid-cols-2" aria-label="Etiquetas QR dos projetos publicados">
+            {% for projeto in projetos %}
+            <article class="qr-label flex min-h-48 items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-wider text-green-700">{{ projeto.get_tipo_display }}</p>
+                    <h2 class="mt-2 break-words text-lg font-bold text-green-950">{{ projeto.titulo }}</h2>
+                    <p class="mt-2 line-clamp-3 text-sm text-gray-600">{{ projeto.resumo }}</p>
+                    <p class="mt-4 text-xs font-semibold text-gray-500">Escaneie para abrir no portal APRAFAP</p>
+                </div>
+                <img src="{% url 'projeto_qrcode' projeto.pk %}"
+                     alt="QR code para {{ projeto.titulo }}"
+                     width="128"
+                     height="128"
+                     class="h-32 w-32 shrink-0">
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+            <h2 class="text-xl font-bold text-gray-900">Ainda não há projetos publicados</h2>
+            <p class="mt-2 text-gray-600">Publique uma iniciativa para gerar e imprimir sua etiqueta QR.</p>
+            <a href="{% url 'gestao_projetos' %}"
+               class="no-print mt-5 inline-flex rounded-lg bg-green-800 px-4 py-2 font-bold text-white hover:bg-green-700">
+                Voltar à gestão
+            </a>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -31,6 +31,16 @@ Se a conta não for aprovada, entre em contato com a associação para esclarece
 4. Salve como rascunho para revisar antes de divulgar. Marque **Publicado** somente quando as informações estiverem conferidas.
 5. O registro publicado aparece na página inicial e passa a integrar a exportação de projetos e ações.
 
+## Gerenciar projetos e imprimir QR codes
+
+1. No painel, abra **Gerenciar projetos** para consultar todos os projetos e ações.
+2. Pesquise pelo nome ou descrição e filtre por situação ou tipo.
+3. Use os botões de ação para visualizar um registro publicado no site, editar ou excluir um cadastro.
+4. Selecione **Imprimir QR publicados** para gerar etiquetas das iniciativas publicadas. Cada QR abre a página pública com os detalhes do projeto ou ação.
+5. Na tela de etiquetas, escolha **Imprimir etiquetas**. Nas opções do navegador, também é possível salvar a folha como PDF.
+
+Rascunhos não recebem etiquetas públicas e não podem ser acessados pelo link de detalhes.
+
 ## Cadastrar uma publicação de transparência
 
 1. No painel, escolha **Nova publicação**.
@@ -53,7 +63,7 @@ Os gráficos incluem rascunhos, exceto quando o indicador disser que considera s
 
 ## Revisar ou corrigir informações
 
-No painel, use as listas de publicações e projetos/ações para abrir e editar os registros. Uma informação marcada como rascunho não é exibida nas páginas públicas. Antes de publicar documentos, confirme se podem ser divulgados e se não contêm dados pessoais que devam permanecer protegidos.
+No painel, use as listas de publicações e projetos/ações para abrir, visualizar, editar ou excluir registros. Uma informação marcada como rascunho não é exibida nas páginas públicas. Antes de publicar documentos, confirme se podem ser divulgados e se não contêm dados pessoais que devam permanecer protegidos.
 
 ## Dúvidas de acesso
 

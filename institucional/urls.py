@@ -23,6 +23,16 @@ urlpatterns = [
     ),
     path('gestao/', views.gestao_inicio, name='gestao_inicio'),
     path(
+        'gestao/projetos/',
+        views.gestao_projetos,
+        name='gestao_projetos',
+    ),
+    path(
+        'gestao/projetos/etiquetas/',
+        views.gestao_projetos_etiquetas,
+        name='gestao_projetos_etiquetas',
+    ),
+    path(
         'gestao/solicitacoes-acesso/',
         views.gestao_solicitacoes_acesso,
         name='gestao_solicitacoes_acesso',
@@ -76,6 +86,16 @@ urlpatterns = [
         'projetos-acoes/exportar/',
         views.exportar_projetos_acoes,
         name='projetos_acoes_exportar',
+    ),
+    path(
+        'projetos-acoes/<int:pk>/qrcode/',
+        views.projeto_qrcode,
+        name='projeto_qrcode',
+    ),
+    path(
+        'projetos-acoes/<int:pk>/',
+        views.projeto_publico,
+        name='projeto_publico',
     ),
     path('transparencia/', views.transparencia, name='transparencia'),
 ]

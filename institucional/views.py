@@ -9,6 +9,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import FileResponse, HttpResponse
@@ -341,6 +342,99 @@ def gestao_inicio(request):
                 'tipos_projetos': tipos_projetos,
             },
         },
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_projetos(request):
+    busca = request.GET.get('q', '').strip()
+    status = request.GET.get('status', 'todos')
+    tipo = request.GET.get('tipo', 'todos')
+
+    projetos = ProjetoAcao.objects.all()
+    if status == 'publicados':
+        projetos = projetos.filter(publicado=True)
+    elif status == 'rascunhos':
+        projetos = projetos.filter(publicado=False)
+    else:
+        status = 'todos'
+
+    tipos_validos = {valor for valor, _nome in ProjetoAcao.TIPOS}
+    if tipo not in tipos_validos:
+        tipo = 'todos'
+    else:
+        projetos = projetos.filter(tipo=tipo)
+
+    if busca:
+        projetos = projetos.filter(
+            Q(titulo__icontains=busca)
+            | Q(resumo__icontains=busca)
+            | Q(descricao__icontains=busca)
+        )
+
+    totais = ProjetoAcao.objects.aggregate(
+        total=Count('pk'),
+        publicados=Count('pk', filter=Q(publicado=True)),
+        rascunhos=Count('pk', filter=Q(publicado=False)),
+    )
+    pagina = Paginator(projetos, 25).get_page(request.GET.get('page'))
+
+    return render(
+        request,
+        'institucional/gestao_projetos.html',
+        {
+            'projetos': pagina,
+            'busca': busca,
+            'status_selecionado': status,
+            'tipo_selecionado': tipo,
+            'tipos': ProjetoAcao.TIPOS,
+            'totais': totais,
+        },
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+@require_GET
+def gestao_projetos_etiquetas(request):
+    return render(
+        request,
+        'institucional/gestao_projetos_etiquetas.html',
+        {'projetos': ProjetoAcao.objects.filter(publicado=True)},
+    )
+
+
+@require_GET
+def projeto_qrcode(request, pk):
+    projeto = get_object_or_404(ProjetoAcao, pk=pk, publicado=True)
+    destino = (
+        f'{settings.SITE_URL}{reverse("projeto_publico", args=[projeto.pk])}'
+        if settings.SITE_URL
+        else request.build_absolute_uri(
+            reverse('projeto_publico', args=[projeto.pk])
+        )
+    )
+    imagem = qrcode.make(
+        destino,
+        image_factory=SvgPathImage,
+        box_size=6,
+        border=4,
+    )
+    arquivo = BytesIO()
+    imagem.save(arquivo)
+    resposta = HttpResponse(arquivo.getvalue(), content_type='image/svg+xml')
+    resposta['Cache-Control'] = 'public, max-age=3600'
+    return resposta
+
+
+@require_GET
+def projeto_publico(request, pk):
+    projeto = get_object_or_404(ProjetoAcao, pk=pk, publicado=True)
+    return render(
+        request,
+        'institucional/projeto_publico.html',
+        {'projeto': projeto},
     )
 
 

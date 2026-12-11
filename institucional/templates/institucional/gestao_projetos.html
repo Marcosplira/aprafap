@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projetos e ações | Gestão APRAFAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'institucional/css/style.css' %}">
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+    <header class="bg-green-900 px-6 py-4 text-white shadow">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+            <a href="{% url 'gestao_inicio' %}" class="text-xl font-bold">Gestão APRAFAP</a>
+            <nav aria-label="Navegação da área de gestão" class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+                <a href="{% url 'gestao_inicio' %}" class="hover:text-yellow-300">Painel</a>
+                <a href="{% url 'home' %}" class="hover:text-yellow-300">Ver site</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <a href="{% url 'gestao_inicio' %}" class="text-sm font-semibold text-green-800 hover:underline">
+                    ← Voltar ao painel
+                </a>
+                <span class="mt-4 block text-sm font-bold uppercase tracking-wider text-green-700">
+                    Central de iniciativas
+                </span>
+                <h1 class="mt-1 text-3xl font-bold text-green-950">Projetos e ações</h1>
+                <p class="mt-2 text-gray-600">
+                    Pesquise, filtre e gerencie os registros da associação.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{% url 'gestao_projetos_etiquetas' %}"
+                   class="inline-flex items-center gap-2 rounded-lg border border-green-800 px-4 py-3 font-bold text-green-900 hover:bg-green-50">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2m4 0v2m-6 2h2m2-2h2v2h-2" />
+                    </svg>
+                    Imprimir QR publicados
+                </a>
+                <a href="{% url 'gestao_projeto_novo' %}"
+                   class="inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-3 font-bold text-white hover:bg-green-700">
+                    <span aria-hidden="true" class="text-xl leading-none">+</span>
+                    Novo projeto ou ação
+                </a>
+            </div>
+        </div>
+
+        <section class="mb-6 grid gap-4 sm:grid-cols-3" aria-label="Resumo dos projetos e ações">
+            <article class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-gray-600">Todos os registros</p>
+                <p class="mt-2 text-3xl font-bold text-green-950">{{ totais.total }}</p>
+            </article>
+            <article class="rounded-xl border border-green-100 bg-green-50 p-5 shadow-sm">
+                <p class="text-sm font-semibold text-green-800">Publicados</p>
+                <p class="mt-2 text-3xl font-bold text-green-800">{{ totais.publicados }}</p>
+            </article>
+            <article class="rounded-xl border border-amber-100 bg-amber-50 p-5 shadow-sm">
+                <p class="text-sm font-semibold text-amber-800">Rascunhos</p>
+                <p class="mt-2 text-3xl font-bold text-amber-800">{{ totais.rascunhos }}</p>
+            </article>
+        </section>
+
+        <section class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm" aria-labelledby="filtros-titulo">
+            <h2 id="filtros-titulo" class="mb-4 text-lg font-bold text-green-950">Buscar e filtrar</h2>
+            <form method="get" class="grid gap-4 md:grid-cols-[minmax(14rem,2fr)_1fr_1fr_auto_auto] md:items-end">
+                <label class="block text-sm font-semibold text-gray-700">
+                    Nome ou descrição
+                    <input type="search"
+                           name="q"
+                           value="{{ busca }}"
+                           placeholder="Ex.: capacitação, produção..."
+                           class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 font-normal focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-100">
+                </label>
+                <label class="block text-sm font-semibold text-gray-700">
+                    Situação
+                    <select name="status" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-100">
+                        <option value="todos" {% if status_selecionado == 'todos' %}selected{% endif %}>Todos</option>
+                        <option value="publicados" {% if status_selecionado == 'publicados' %}selected{% endif %}>Publicados</option>
+                        <option value="rascunhos" {% if status_selecionado == 'rascunhos' %}selected{% endif %}>Rascunhos</option>
+                    </select>
+                </label>
+                <label class="block text-sm font-semibold text-gray-700">
+                    Tipo
+                    <select name="tipo" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-100">
+                        <option value="todos" {% if tipo_selecionado == 'todos' %}selected{% endif %}>Todos os tipos</option>
+                        {% for valor, nome in tipos %}
+                        <option value="{{ valor }}" {% if tipo_selecionado == valor %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit"
+                        class="rounded-lg bg-green-800 px-5 py-2.5 font-bold text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200">
+                    Pesquisar
+                </button>
+                <a href="{% url 'gestao_projetos' %}"
+                   class="rounded-lg border border-gray-300 px-5 py-2.5 text-center font-semibold text-gray-700 hover:bg-gray-50">
+                    Limpar
+                </a>
+            </form>
+        </section>
+
+        <section class="mt-6 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm" aria-labelledby="lista-titulo">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+                <div>
+                    <h2 id="lista-titulo" class="text-xl font-bold text-green-950">Registros</h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        {% if projetos.paginator.count %}
+                        Exibindo {{ projetos.start_index }}–{{ projetos.end_index }} de {{ projetos.paginator.count }} registros filtrados.
+                        {% else %}
+                        Nenhum registro corresponde aos filtros atuais.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% if projetos %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[54rem] text-left text-sm">
+                    <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Ações</th>
+                            <th scope="col" class="px-4 py-3">Projeto ou ação</th>
+                            <th scope="col" class="px-4 py-3">Tipo</th>
+                            <th scope="col" class="px-4 py-3">Situação</th>
+                            <th scope="col" class="px-4 py-3">Período</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for item in projetos %}
+                        <tr class="odd:bg-white even:bg-gray-50 hover:bg-green-50">
+                            <td class="whitespace-nowrap px-4 py-3">
+                                <div class="flex items-center gap-1.5">
+                                    {% if item.publicado %}
+                                    <a href="{% url 'projeto_publico' item.pk %}"
+                                       aria-label="Visualizar {{ item.titulo }} no site"
+                                       title="Visualizar no site"
+                                       class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-700 text-white hover:bg-slate-600">
+                                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                                            <circle cx="12" cy="12" r="2.5" />
+                                        </svg>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'gestao_projeto_editar' item.pk %}"
+                                       aria-label="Editar {{ item.titulo }}"
+                                       title="Editar"
+                                       class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gray-500 text-white hover:bg-gray-600">
+                                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20Z" />
+                                        </svg>
+                                    </a>
+                                    <form method="post"
+                                          action="{% url 'gestao_projeto_excluir' item.pk %}"
+                                          onsubmit="return confirm('Excluir permanentemente este projeto ou ação?')">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                aria-label="Excluir {{ item.titulo }}"
+                                                title="Excluir"
+                                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-600 text-white hover:bg-red-700">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td class="max-w-md px-4 py-3">
+                                <p class="font-bold text-gray-900">{{ item.titulo }}</p>
+                                <p class="mt-1 line-clamp-2 text-xs text-gray-600">{{ item.resumo }}</p>
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ item.get_tipo_display }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">
+                                {% if item.publicado %}
+                                <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">Publicado</span>
+                                {% else %}
+                                <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Rascunho</span>
+                                {% endif %}
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-3 text-gray-600">
+                                {% if item.data_inicio %}{{ item.data_inicio|date:"d/m/Y" }}{% else %}—{% endif %}
+                                {% if item.data_fim %}<span aria-hidden="true"> – </span>{{ item.data_fim|date:"d/m/Y" }}{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="px-5 py-12 text-center">
+                <p class="text-lg font-bold text-gray-800">Nenhum projeto ou ação encontrado</p>
+                <p class="mt-1 text-sm text-gray-600">Altere os filtros ou cadastre uma nova iniciativa.</p>
+                <a href="{% url 'gestao_projeto_novo' %}"
+                   class="mt-4 inline-flex rounded-lg bg-green-800 px-4 py-2 font-bold text-white hover:bg-green-700">
+                    Cadastrar projeto ou ação
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        {% if projetos.has_other_pages %}
+        <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Paginação dos projetos e ações">
+            <p class="text-sm text-gray-600">Página {{ projetos.number }} de {{ projetos.paginator.num_pages }}</p>
+            <div class="flex gap-2">
+                {% if projetos.has_previous %}
+                <a href="?q={{ busca|urlencode }}&status={{ status_selecionado }}&tipo={{ tipo_selecionado }}&page={{ projetos.previous_page_number }}"
+                   class="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">
+                    Anterior
+                </a>
+                {% endif %}
+                {% if projetos.has_next %}
+                <a href="?q={{ busca|urlencode }}&status={{ status_selecionado }}&tipo={{ tipo_selecionado }}&page={{ projetos.next_page_number }}"
+                   class="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">
+                    Próxima
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -71,12 +71,12 @@ O portal busca contribuir para a transparência, organização documental e aces
 - Exibição de órgão responsável, data de recebimento e valor, quando aplicável.
 - Download de documentos comprobatórios.
 - Exportação para CSV respeitando os filtros selecionados.
-- QR Code para abrir o site em dispositivos móveis.
+- QR Code para abrir o site em dispositivos móveis e etiquetas com links diretos para projetos publicados.
 - Assistente digital com respostas automáticas sobre a navegação no portal.
 
 ### Projetos e ações
 
-A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. O painel mostra indicadores, gráficos por situação/categoria/tipo e um resumo automático local dos cadastros. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
+A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. A central de projetos oferece busca, filtros por tipo e situação, paginação, visualização, edição e exclusão, além de impressão de etiquetas QR para iniciativas publicadas. O painel mostra indicadores, gráficos por situação/categoria/tipo e um resumo automático local dos cadastros. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 
