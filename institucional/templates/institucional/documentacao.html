@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Documentação pública do Portal APRAFAP: objetivo, funcionalidades, acesso, publicação de conteúdo e tecnologia.">
+    <title>Documentação do projeto | APRAFAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'institucional/css/style.css' %}">
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <header class="sticky top-0 z-40 bg-green-900 text-white shadow-lg">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
+            <a href="{% url 'home' %}" class="text-xl font-bold">APRAFAP</a>
+            <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+                <a href="{% url 'home' %}" class="hover:text-yellow-300">Início</a>
+                <a href="{% url 'transparencia' %}" class="hover:text-yellow-300">Transparência</a>
+                <a href="{% url 'gestao_login' %}" class="hover:text-yellow-300">Área da equipe</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="bg-green-950 px-6 py-14 text-white md:py-20">
+            <div class="mx-auto max-w-6xl">
+                <span class="font-semibold uppercase tracking-wider text-yellow-300">
+                    APRAFAP · Picuí, Paraíba
+                </span>
+                <h1 class="mt-3 text-4xl font-bold md:text-5xl">
+                    Documentação do projeto
+                </h1>
+                <p class="mt-5 max-w-3xl text-lg leading-relaxed text-green-50">
+                    Entenda o propósito do portal, como cada área funciona, quais informações podem ser publicadas e como a equipe administra o conteúdo.
+                </p>
+                <a href="{% url 'home' %}"
+                   class="mt-7 inline-flex rounded-lg bg-yellow-400 px-5 py-3 font-bold text-green-950 transition hover:bg-yellow-300">
+                    Voltar ao site
+                </a>
+            </div>
+        </section>
+
+        <div class="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+            <aside aria-label="Nesta documentação" class="h-fit rounded-xl border border-gray-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
+                <h2 class="font-bold text-green-950">Nesta documentação</h2>
+                <nav class="mt-3 grid gap-2 text-sm font-medium text-green-800">
+                    <a href="#visao-geral" class="hover:underline">1. Visão geral</a>
+                    <a href="#funcionalidades" class="hover:underline">2. Áreas e funcionalidades</a>
+                    <a href="#informacoes" class="hover:underline">3. Informações cadastradas</a>
+                    <a href="#publicacao" class="hover:underline">4. Fluxo de publicação</a>
+                    <a href="#acessos" class="hover:underline">5. Contas e permissões</a>
+                    <a href="#tecnologia" class="hover:underline">6. Tecnologia e operação</a>
+                    <a href="#limites" class="hover:underline">7. Limites e transparência</a>
+                </nav>
+            </aside>
+
+            <article class="min-w-0 space-y-6">
+                <section id="visao-geral" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">01 · Propósito</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Visão geral do sistema</h2>
+                    <p class="mt-4 leading-relaxed text-gray-700">
+                        O Portal APRAFAP é um site institucional para apresentar a Associação dos Produtores Rurais e Agricultores Familiares de Picuí e organizar o acesso público às informações que a própria associação decidir divulgar. Ele reúne conteúdo institucional, projetos e ações, publicações de transparência e documentos anexados pela equipe.
+                    </p>
+                    <p class="mt-3 leading-relaxed text-gray-700">
+                        O sistema separa a navegação pública da área de gestão. Visitantes consultam os registros publicados; pessoas autorizadas cadastram, revisam e publicam o conteúdo. Um item salvo como rascunho não aparece nas páginas públicas.
+                    </p>
+                    <div class="mt-5 rounded-lg border-l-4 border-green-700 bg-green-50 p-4 text-sm leading-relaxed text-green-950">
+                        O portal organiza e exibe as informações inseridas pela associação. Ele não confirma automaticamente a veracidade dos dados nem consulta bases governamentais externas.
+                    </div>
+                </section>
+
+                <section id="funcionalidades" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">02 · Navegação</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Áreas e funcionalidades</h2>
+                    <div class="mt-5 space-y-5">
+                        <div>
+                            <h3 class="font-bold text-gray-900">Página inicial</h3>
+                            <p class="mt-1 leading-relaxed text-gray-700">
+                                Apresenta a associação, suas atividades institucionais e os projetos e ações publicados. Exibe até seis projetos/ações e até três publicações recentes, além de links para transparência, documentação e acesso pelo QR Code.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">Portal da Transparência</h3>
+                            <p class="mt-1 leading-relaxed text-gray-700">
+                                Reúne publicações disponíveis, indicadores calculados a partir desses registros, pesquisa textual e filtros por categoria. Quando fornecidos, os registros podem apresentar valor, data de recebimento, órgão responsável e documento para consulta.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">Exportações e acesso móvel</h3>
+                            <p class="mt-1 leading-relaxed text-gray-700">
+                                Os botões de exportação baixam arquivos CSV das publicações e dos projetos/ações publicados. O QR Code abre o endereço definido em <code class="rounded bg-gray-100 px-1">SITE_URL</code> ou o endereço usado para acessar o site.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">Assistente digital</h3>
+                            <p class="mt-1 leading-relaxed text-gray-700">
+                                Responde perguntas frequentes e oferece atalhos para as páginas do site. É um assistente local baseado em regras e respostas predefinidas; não é uma IA generativa e não envia as mensagens a serviços externos.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="informacoes" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">03 · Dados</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Informações cadastradas</h2>
+                    <div class="mt-5 grid gap-5 md:grid-cols-2">
+                        <div class="rounded-lg bg-gray-50 p-5">
+                            <h3 class="font-bold text-green-950">Projetos e ações</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-700">
+                                Cada registro tem título, tipo (projeto, atividade ou evento) e resumo. A equipe também pode informar descrição completa, data de início e data de término. O campo de publicação determina se o item fica visível ao público.
+                            </p>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 p-5">
+                            <h3 class="font-bold text-green-950">Publicações de transparência</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-700">
+                                Cada publicação possui título, categoria e descrição. Valor, data de recebimento, órgão responsável e arquivo são opcionais e devem ser informados apenas quando forem aplicáveis e confirmados.
+                            </p>
+                            <p class="mt-3 text-sm text-gray-700">
+                                Categorias: recursos financeiros, maquinários agrícolas, implementos agrícolas, equipamentos e prestação de contas.
+                            </p>
+                        </div>
+                    </div>
+                    <p class="mt-5 text-sm leading-relaxed text-gray-600">
+                        Os cartões marcados como “Exemplo demonstrativo” são ilustrações de interface, não registros oficiais. Só os dados cadastrados e publicados pela equipe representam conteúdo real do portal.
+                    </p>
+                </section>
+
+                <section id="publicacao" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">04 · Operação</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Fluxo de publicação</h2>
+                    <ol class="mt-5 space-y-4">
+                        <li class="flex gap-4">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 font-bold text-green-900">1</span>
+                            <p class="leading-relaxed text-gray-700">A pessoa da equipe solicita uma conta pela tela de acesso e informa seus dados.</p>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 font-bold text-green-900">2</span>
+                            <p class="leading-relaxed text-gray-700">Um superadministrador revisa a solicitação. Até a aprovação, a conta fica inativa e não pode acessar a gestão.</p>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 font-bold text-green-900">3</span>
+                            <p class="leading-relaxed text-gray-700">Após a aprovação, a equipe entra no painel e cadastra uma publicação ou um projeto/ação.</p>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 font-bold text-green-900">4</span>
+                            <p class="leading-relaxed text-gray-700">A equipe revisa os dados e deixa o registro como rascunho ou o marca como publicado. Somente registros publicados aparecem nas páginas e exportações públicas.</p>
+                        </li>
+                    </ol>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{% url 'gestao_login' %}" class="rounded-lg bg-green-800 px-5 py-3 font-bold text-white hover:bg-green-700">
+                            Acessar a área da equipe
+                        </a>
+                        <a href="{% url 'transparencia' %}" class="rounded-lg border border-green-800 px-5 py-3 font-bold text-green-900 hover:bg-green-50">
+                            Consultar transparência
+                        </a>
+                    </div>
+                </section>
+
+                <section id="acessos" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">05 · Segurança</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Contas e permissões</h2>
+                    <dl class="mt-5 divide-y divide-gray-100">
+                        <div class="py-4">
+                            <dt class="font-bold text-gray-900">Visitante</dt>
+                            <dd class="mt-1 leading-relaxed text-gray-700">Pode consultar páginas, publicações, documentos disponibilizados e arquivos CSV públicos.</dd>
+                        </div>
+                        <div class="py-4">
+                            <dt class="font-bold text-gray-900">Equipe autorizada</dt>
+                            <dd class="mt-1 leading-relaxed text-gray-700">Pode cadastrar e editar projetos/ações e publicações pela área de gestão. Não recebe privilégios de superadministrador.</dd>
+                        </div>
+                        <div class="py-4">
+                            <dt class="font-bold text-gray-900">Superadministrador</dt>
+                            <dd class="mt-1 leading-relaxed text-gray-700">Pode aprovar ou recusar solicitações de acesso. A aprovação concede acesso de equipe, não transforma a conta em superadministrador.</dd>
+                        </div>
+                    </dl>
+                    <p class="mt-3 text-sm leading-relaxed text-gray-600">
+                        As senhas são tratadas pelo sistema de autenticação do Django e não são exibidas no painel. O envio de e-mails para aprovação ou recuperação de senha não está configurado.
+                    </p>
+                </section>
+
+                <section id="tecnologia" class="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">06 · Implementação</span>
+                    <h2 class="mt-2 text-2xl font-bold text-green-950">Tecnologia e operação</h2>
+                    <div class="mt-5 overflow-x-auto">
+                        <table class="w-full min-w-[32rem] text-left text-sm">
+                            <thead class="border-b border-gray-200 text-gray-500">
+                                <tr>
+                                    <th scope="col" class="px-3 py-3">Componente</th>
+                                    <th scope="col" class="px-3 py-3">Responsabilidade</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr><th scope="row" class="px-3 py-3 font-semibold">Django / Python</th><td class="px-3 py-3">Rotas, validação, autenticação, páginas e regras de publicação.</td></tr>
+                                <tr><th scope="row" class="px-3 py-3 font-semibold">SQLite / PostgreSQL</th><td class="px-3 py-3">SQLite pode ser usado no desenvolvimento; PostgreSQL é recomendado para produção.</td></tr>
+                                <tr><th scope="row" class="px-3 py-3 font-semibold">HTML, Tailwind CSS e JavaScript</th><td class="px-3 py-3">Estrutura, apresentação responsiva e interações da interface.</td></tr>
+                                <tr><th scope="row" class="px-3 py-3 font-semibold">Gunicorn e WhiteNoise</th><td class="px-3 py-3">Serviço da aplicação Django e entrega de arquivos estáticos em produção.</td></tr>
+                                <tr><th scope="row" class="px-3 py-3 font-semibold">Docker Compose</th><td class="px-3 py-3">Configuração de containers para a aplicação web e o banco PostgreSQL.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-5 leading-relaxed text-gray-700">
+                        O domínio, HTTPS, variáveis secretas, banco de produção, cópias de segurança e armazenamento persistente precisam ser configurados no ambiente de hospedagem. A presença de arquivos Docker no repositório, por si só, não significa que o site já esteja publicado.
+                    </p>
+                    <a href="{% url 'home' %}#qr-code" class="mt-4 inline-flex font-bold text-green-800 hover:underline">
+                        Ver acesso por QR Code
+                    </a>
+                </section>
+
+                <section id="limites" class="scroll-mt-24 rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm md:p-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-amber-800">07 · Uso responsável</span>
+                    <h2 class="mt-2 text-2xl font-bold text-amber-950">Limites e transparência</h2>
+                    <ul class="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-amber-950">
+                        <li>As informações são fornecidas e revisadas pela associação; o sistema não certifica a origem dos recursos nem substitui conferência documental.</li>
+                        <li>Antes de publicar arquivos, confirme a autorização para divulgação e remova dados pessoais que não devam ser públicos.</li>
+                        <li>Os exemplos demonstrativos não representam projetos, despesas, bens ou documentos reais.</li>
+                        <li>A ferramenta é de apoio à comunicação e organização; a associação deve confirmar as obrigações legais, contábeis e de prestação de contas aplicáveis ao seu caso.</li>
+                    </ul>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="bg-gray-950 px-6 py-8 text-center text-gray-300">
+        <p class="font-bold text-white">APRAFAP · Picuí, Paraíba</p>
+        <a href="{% url 'home' %}" class="mt-3 inline-flex font-semibold text-green-300 hover:text-white">
+            Voltar à página inicial
+        </a>
+    </footer>
+</body>
+</html>

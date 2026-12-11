@@ -30,6 +30,7 @@
                 <a href="#atividades" class="hover:text-yellow-300">Atividades</a>
                 <a href="#projetos" class="hover:text-yellow-300">Projetos</a>
                 <a href="#transparencia" class="hover:text-yellow-300">Transparência</a>
+                <a href="{% url 'documentacao' %}" class="hover:text-yellow-300">Documentação</a>
             </div>
 
             <button type="button" id="menu-button" class="md:hidden text-2xl" aria-label="Abrir menu"
@@ -45,6 +46,7 @@
             <a class="block py-2" href="#atividades">Atividades</a>
             <a class="block py-2" href="#projetos">Projetos</a>
             <a class="block py-2" href="#transparencia">Transparência</a>
+            <a class="block py-2" href="{% url 'documentacao' %}">Documentação</a>
         </div>
     </header>
 
@@ -162,6 +164,15 @@
                             Área da equipe
                         </a>
                     </article>
+                </div>
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-4 rounded-xl border border-green-200 bg-white p-5 text-center shadow-sm">
+                    <p class="text-gray-700">
+                        Quer conhecer o funcionamento do portal, os tipos de informação e o processo de publicação?
+                    </p>
+                    <a href="{% url 'documentacao' %}"
+                       class="inline-flex rounded-lg bg-green-800 px-5 py-3 font-bold text-white transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200">
+                        Ler a documentação do projeto
+                    </a>
                 </div>
             </div>
         </section>
@@ -472,6 +483,11 @@
             <p class="text-gray-400 mt-2">
                 Picuí - Paraíba
             </p>
+
+            <a href="{% url 'documentacao' %}"
+               class="mt-4 inline-flex font-semibold text-green-300 hover:text-white">
+                Documentação do projeto
+            </a>
 
             <p class="text-sm text-gray-500 mt-6">
                 © <span id="ano"></span> APRAFAP.

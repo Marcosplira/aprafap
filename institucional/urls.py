@@ -5,6 +5,7 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('documentacao/', views.documentacao, name='documentacao'),
     path('qrcode/', views.site_qrcode, name='site_qrcode'),
     path(
         'gestao/entrar/',

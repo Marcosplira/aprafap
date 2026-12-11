@@ -59,6 +59,10 @@ def home(request):
     )
 
 
+def documentacao(request):
+    return render(request, 'institucional/documentacao.html')
+
+
 def solicitar_acesso(request):
     if request.user.is_authenticated:
         return redirect('gestao_inicio')

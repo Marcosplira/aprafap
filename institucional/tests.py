@@ -133,10 +133,25 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'qrcode/')
         self.assertContains(response, 'Exportar publicações')
         self.assertContains(response, 'Exportar projetos e ações')
+        self.assertContains(response, '/documentacao/')
         self.assertContains(
             response,
             'data-transparency-url="/transparencia/#publicacoes"',
         )
+
+    def test_public_documentation_explains_site_and_access_flow(self):
+        response = self.client.get('/documentacao/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Documentação do projeto')
+        self.assertContains(response, 'Áreas e funcionalidades')
+        self.assertContains(response, 'Fluxo de publicação')
+        self.assertContains(response, 'Contas e permissões')
+        self.assertContains(
+            response,
+            'não confirma automaticamente a veracidade dos dados',
+        )
+        self.assertContains(response, '/gestao/entrar/')
 
     def test_homepage_uses_clearly_labeled_examples_when_sections_are_empty(self):
         PublicacaoTransparencia.objects.all().delete()
