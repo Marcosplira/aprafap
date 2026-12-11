@@ -191,6 +191,9 @@
             </div>
             <a href="{{ exportar_url }}"
                class="inline-flex items-center gap-2 rounded-lg border border-green-800 px-4 py-2 text-sm font-bold text-green-900 transition hover:bg-green-50 focus:outline-none focus:ring-4 focus:ring-green-100">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+                </svg>
                 Baixar planilha CSV
             </a>
         </div>
@@ -201,6 +204,7 @@
 
             <div class="flex flex-wrap justify-between items-center gap-2">
                 <span class="inline-block bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold uppercase">
+                    {% if item.categoria == "financeiro" %}💰{% elif item.categoria == "maquinario" %}🚜{% elif item.categoria == "implemento" %}🛠️{% elif item.categoria == "equipamento" %}⚙️{% else %}📄{% endif %}
                     {{ item.get_categoria_display }}
                 </span>
 

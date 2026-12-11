@@ -15,7 +15,17 @@ urlpatterns = [
         ),
         name='gestao_login',
     ),
+    path(
+        'gestao/cadastrar-acesso/',
+        views.solicitar_acesso,
+        name='gestao_solicitar_acesso',
+    ),
     path('gestao/', views.gestao_inicio, name='gestao_inicio'),
+    path(
+        'gestao/solicitacoes-acesso/',
+        views.gestao_solicitacoes_acesso,
+        name='gestao_solicitacoes_acesso',
+    ),
     path(
         'gestao/publicacoes/nova/',
         views.gestao_publicacao_nova,
@@ -45,6 +55,11 @@ urlpatterns = [
         'transparencia/exportar/',
         views.exportar_transparencia,
         name='transparencia_exportar',
+    ),
+    path(
+        'projetos-acoes/exportar/',
+        views.exportar_projetos_acoes,
+        name='projetos_acoes_exportar',
     ),
     path('transparencia/', views.transparencia, name='transparencia'),
 ]

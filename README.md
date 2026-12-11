@@ -32,6 +32,11 @@ O projeto tem como finalidade apresentar informações institucionais da associa
 
 O portal busca contribuir para a transparência, organização documental e acesso público às informações da associação, considerando a Lei Federal nº 13.019/2014 e a Lei Estadual nº 12.869/2023.
 
+## 📚 Documentação complementar
+
+- [Guia do usuário](./GUIA_DO_USUARIO.md): navegação pública, solicitação de acesso e publicação de conteúdo.
+- [Documentação técnica e deploy em VPS](./DOCUMENTACAO_TECNICA_E_DEPLOY_VPS.md): Docker, configuração de produção, persistência e operação.
+
 ## 🎯 Objetivos do Sistema
 
 - 🌱 Valorizar a agricultura familiar e os produtores rurais.
@@ -70,7 +75,7 @@ O portal busca contribuir para a transparência, organização documental e aces
 
 ### Projetos e ações
 
-A equipe pode cadastrar e editar publicações e projetos na área de gestão em `/gestao/`. O acesso exige uma conta autenticada com permissão de equipe (`is_staff`). Os registros aparecem no site somente depois de publicados.
+A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 
@@ -108,6 +113,8 @@ O portal está organizado nas seguintes áreas:
 | 💨 Tailwind CSS | Interface e responsividade |
 | ⚡ JavaScript | Interatividade |
 | 🗄️ SQLite | Banco de dados |
+| 🐘 PostgreSQL | Banco de produção |
+| 🐳 Docker Compose | Aplicação e banco em containers |
 | 📦 uv | Gerenciamento de dependências |
 | 💻 VS Code | Ambiente de desenvolvimento |
 
@@ -200,6 +207,8 @@ uv run python manage.py createsuperuser
 
 Essa conta pode acessar a área de gestão em `http://127.0.0.1:8000/gestao/`. A página de login é `http://127.0.0.1:8000/gestao/entrar/`.
 
+Pessoas da equipe também podem solicitar uma conta pela tela de login. A solicitação não ativa a conta; um superadministrador deve revisar e aprovar o acesso.
+
 ### 5. Iniciar o servidor
 
 ```bash
@@ -213,6 +222,25 @@ uv run python manage.py runserver
 | 🏠 Site institucional | http://127.0.0.1:8000/ |
 | 📊 Transparência | http://127.0.0.1:8000/transparencia/ |
 | 🔐 Administração | http://127.0.0.1:8000/admin/ |
+
+## Como executar com Docker
+
+1. Copie `.env.example` para `.env` e use os valores de exemplo somente para desenvolvimento local.
+2. Inicie os containers:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Crie o superadministrador:
+
+   ```bash
+   docker compose exec web uv run --no-sync python manage.py createsuperuser
+   ```
+
+4. Abra http://localhost:8000/.
+
+O PostgreSQL e os documentos enviados ficam em volumes Docker. Consulte a [documentação técnica de deploy em VPS](./DOCUMENTACAO_TECNICA_E_DEPLOY_VPS.md) antes de publicar; não use os segredos do `.env.example` em produção.
 
 ## Publicação em hospedagem
 

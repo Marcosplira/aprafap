@@ -37,12 +37,24 @@ if (
     assistantInput &&
     assistantMessages
 ) {
-    const addMessage = (text, sender, link) => {
-        const message = document.createElement("p");
+    const welcomeMessage = assistantMessages.querySelector("[data-assistant-welcome]");
+    if (welcomeMessage) {
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+        welcomeMessage.textContent =
+            `${greeting}! Posso ajudar você a encontrar publicações, projetos e informações sobre o portal.`;
+    }
+
+    let waitingForSignupChoice = false;
+
+    const addMessage = (text, sender, link, actions = []) => {
+        const message = document.createElement("div");
         message.className = sender === "visitor"
             ? "max-w-[90%] self-end rounded-xl bg-green-800 p-3 text-sm text-white"
             : "max-w-[90%] self-start rounded-xl bg-green-100 p-3 text-sm text-green-950";
-        message.textContent = text;
+        const paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        message.appendChild(paragraph);
 
         if (link) {
             const anchor = document.createElement("a");
@@ -52,12 +64,25 @@ if (
             message.appendChild(anchor);
         }
 
+        if (actions.length) {
+            const actionList = document.createElement("div");
+            actionList.className = "mt-3 flex flex-wrap gap-2";
+            actions.forEach((action) => {
+                const anchor = document.createElement("a");
+                anchor.href = action.href;
+                anchor.textContent = action.label;
+                anchor.className = "rounded-lg border border-green-700 bg-white px-3 py-2 text-xs font-bold text-green-900 hover:bg-green-50";
+                actionList.appendChild(anchor);
+            });
+            message.appendChild(actionList);
+        }
+
         assistantMessages.appendChild(message);
         assistantMessages.scrollTop = assistantMessages.scrollHeight;
     };
 
     const getAnswer = (question) => {
-        const normalized = question
+        let normalized = question
             .toLocaleLowerCase("pt-BR")
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
@@ -65,108 +90,161 @@ if (
             .replace(/\s+/g, " ")
             .trim();
 
-        if (/^(oi|ola|bom dia|boa tarde|boa noite|tudo bem|como vai)$/.test(normalized)) {
-            return {
-                text: "Olá! Tudo bem por aqui. Posso orientar você sobre publicações, documentos, projetos, cadastro e acesso pelo celular. O que gostaria de saber?",
-                link: null,
-            };
+        const greetingMatch = normalized.match(/^(bom dia|boa tarde|boa noite|oi|ola|tudo bem|como vai)(?:\s|$)/);
+        const greeting = greetingMatch
+            ? greetingMatch[1].replace(/^\w/, (letter) => letter.toLocaleUpperCase("pt-BR"))
+            : "";
+        if (greetingMatch) {
+            normalized = normalized.slice(greetingMatch[0].length).trim();
+            normalized = normalized.replace(/^(tudo bem|como vai)\s*/, "").trim();
+            if (!normalized) {
+                waitingForSignupChoice = true;
+                return {
+                    text: `${greeting}! Seja bem-vindo(a) ao portal da APRAFAP. Precisa de ajuda para cadastrar uma publicação ou um projeto/ação?`,
+                    link: null,
+                    actions: [],
+                };
+            }
         }
 
+        const respond = (text, link = null, actions = []) => ({
+            text: greeting ? `${greeting}! ${text}` : text,
+            link,
+            actions,
+        });
+
         if (/obrigad|agradec|valeu/.test(normalized)) {
-            return {
-                text: "Por nada! Se precisar, posso ajudar a encontrar publicações, projetos ou o QR Code do site.",
-                link: null,
-            };
+            return respond("Por nada! Se precisar, posso ajudar a encontrar publicações, projetos ou o QR Code do site.");
         }
 
         const asksToManage = /cadastr|editar|gerenciar|publicar|rascunho|painel/.test(normalized);
         const asksAboutProjects = /projeto|acao|atividade|evento/.test(normalized);
         const asksAboutPublications = /publicac|document|recurso|contas|financeir/.test(normalized);
 
+        if (waitingForSignupChoice && /^(sim|preciso|precisa|quero|pode|claro|ajuda)\b/.test(normalized)) {
+            waitingForSignupChoice = false;
+            if (asksAboutProjects) {
+                return respond(
+                    "Claro! A equipe autorizada pode cadastrar projetos e ações. O acesso exige login.",
+                    {
+                        href: assistant.dataset.projectAdminUrl,
+                        label: "Cadastrar projeto ou ação",
+                    },
+                );
+            }
+            if (asksAboutPublications) {
+                return respond(
+                    "Claro! A equipe autorizada pode cadastrar publicações e documentos. O acesso exige login.",
+                    {
+                        href: assistant.dataset.publicationAdminUrl,
+                        label: "Cadastrar publicação",
+                    },
+                );
+            }
+            return respond(
+                "O que deseja cadastrar? Escolha uma opção:",
+                null,
+                [
+                    {
+                        href: assistant.dataset.publicationAdminUrl,
+                        label: "Publicação",
+                    },
+                    {
+                        href: assistant.dataset.projectAdminUrl,
+                        label: "Projeto ou ação",
+                    },
+                ],
+            );
+        }
+
+        if (waitingForSignupChoice && /^(nao|obrigado|obrigada)\b/.test(normalized)) {
+            waitingForSignupChoice = false;
+            return respond("Tudo bem! Estou por aqui se precisar de ajuda.");
+        }
+
+        waitingForSignupChoice = false;
+
         if (asksToManage && asksAboutProjects) {
-            return {
-                text: "A equipe autorizada pode cadastrar ou editar projetos, atividades e eventos na área de gestão. O acesso exige login.",
-                link: {
+            return respond(
+                "A equipe autorizada pode cadastrar ou editar projetos, atividades e eventos na área de gestão. O acesso exige login.",
+                {
                     href: assistant.dataset.projectAdminUrl,
                     label: "Abrir cadastro de projetos",
                 },
-            };
+            );
         }
 
         if (asksToManage && asksAboutPublications) {
-            return {
-                text: "A equipe autorizada pode cadastrar ou editar publicações e documentos na área de gestão. O acesso exige login.",
-                link: {
+            return respond(
+                "A equipe autorizada pode cadastrar ou editar publicações e documentos na área de gestão. O acesso exige login.",
+                {
                     href: assistant.dataset.publicationAdminUrl,
                     label: "Abrir cadastro de publicações",
                 },
-            };
+            );
         }
 
         if (asksToManage) {
-            return {
-                text: "A área de gestão reúne os cadastros de publicações e projetos. O acesso exige login de uma pessoa autorizada pela associação.",
-                link: {
+            return respond(
+                "A área de gestão reúne os cadastros de publicações e projetos. O acesso exige login de uma pessoa autorizada pela associação.",
+                {
                     href: assistant.dataset.managementUrl,
                     label: "Abrir área de gestão",
                 },
-            };
+            );
         }
 
         if (/qr|celular|camera|codigo/.test(normalized)) {
-            return {
-                text: "Na página inicial, use a câmera do celular para ler o QR Code e abrir o endereço público do site.",
-                link: {
+            return respond(
+                "Use a câmera do celular para ler o QR Code e abrir o endereço público do site.",
+                {
                     href: assistant.dataset.qrUrl,
                     label: "Ver QR Code",
                 },
-            };
+            );
         }
 
         if (asksAboutPublications || /transparen|filtro|buscar|consulta/.test(normalized)) {
-            return {
-                text: "Você pode pesquisar as publicações, filtrar por categoria e abrir os documentos disponíveis no Portal da Transparência.",
-                link: {
+            return respond(
+                "Você pode pesquisar as publicações, filtrar por categoria e abrir os documentos disponíveis no Portal da Transparência.",
+                {
                     href: assistant.dataset.transparencyUrl,
                     label: "Ir direto às publicações",
                 },
-            };
+            );
         }
 
         if (asksAboutProjects) {
-            return {
-                text: "Os projetos, atividades e eventos publicados pela associação ficam na página inicial.",
-                link: {
+            return respond(
+                "Os projetos, atividades e eventos publicados pela associação ficam na página inicial.",
+                {
                     href: assistant.dataset.projectsUrl,
                     label: "Ir direto a projetos e ações",
                 },
-            };
+            );
         }
 
         if (/quem|aprafap|associac/.test(normalized)) {
-            return {
-                text: "A APRAFAP é a Associação dos Produtores Rurais e Agricultores Familiares de Picuí, na Paraíba.",
-                link: {
+            return respond(
+                "A APRAFAP é a Associação dos Produtores Rurais e Agricultores Familiares de Picuí, na Paraíba.",
+                {
                     href: assistant.dataset.aboutUrl,
                     label: "Conhecer a associação",
                 },
-            };
+            );
         }
 
         if (/inicio|comecar|pagina inicial/.test(normalized)) {
-            return {
-                text: "Você pode voltar ao início do site por este atalho.",
-                link: {
+            return respond(
+                "Você pode voltar ao início do site por este atalho.",
+                {
                     href: assistant.dataset.homeUrl,
                     label: "Voltar ao início",
                 },
-            };
+            );
         }
 
-        return {
-            text: "Ainda não entendi essa dúvida. Posso ajudar com documentos e publicações, projetos e ações, cadastro da equipe, QR Code ou informações da APRAFAP. Tente uma pergunta rápida.",
-            link: null,
-        };
+        return respond("Ainda não entendi essa dúvida. Posso ajudar com documentos e publicações, projetos e ações, cadastro da equipe, QR Code ou informações da APRAFAP. Tente uma pergunta rápida.");
     };
 
     const sendQuestion = (question) => {
@@ -177,7 +255,7 @@ if (
 
         addMessage(value, "visitor");
         const answer = getAnswer(value);
-        addMessage(answer.text, "assistant", answer.link);
+        addMessage(answer.text, "assistant", answer.link, answer.actions);
         assistantInput.value = "";
     };
 

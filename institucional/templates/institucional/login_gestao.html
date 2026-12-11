@@ -59,8 +59,23 @@
                 </button>
             </form>
 
+            {% if messages %}
+            <div class="mt-5 space-y-2" aria-live="polite">
+                {% for message in messages %}
+                <p class="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+                    {{ message }}
+                </p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <a href="{% url 'gestao_solicitar_acesso' %}"
+               class="mt-5 inline-flex w-full justify-center rounded-lg border border-green-800 px-5 py-3 text-center font-bold text-green-900 transition hover:bg-green-50 focus:outline-none focus:ring-4 focus:ring-green-100">
+                Solicitar login e senha da equipe
+            </a>
+
             <p class="mt-5 text-sm text-gray-500">
-                O acesso é concedido somente a contas da equipe autorizadas pela associação.
+                Novas contas aguardam aprovação da associação. O cadastro não libera acesso à gestão automaticamente.
             </p>
         </section>
     </main>

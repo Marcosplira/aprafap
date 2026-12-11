@@ -1,0 +1,50 @@
+# Guia do usuário — Portal APRAFAP
+
+Este guia explica como consultar o portal público e como a equipe autorizada publica informações.
+
+## Para visitantes
+
+1. Abra a página inicial para conhecer a associação e as atividades divulgadas.
+2. Em **Projetos e ações**, consulte as iniciativas que a equipe publicou.
+3. Use **Transparência** para pesquisar publicações, filtrar categorias e abrir documentos disponibilizados.
+4. Use os botões de exportação para baixar os registros públicos em CSV. O arquivo pode ser aberto em uma planilha.
+5. Para abrir o portal no celular, leia o QR Code com a câmera do aparelho.
+6. O assistente digital ajuda com perguntas frequentes e atalhos de navegação. Ele usa respostas locais predefinidas; não é uma IA generativa e não envia mensagens a serviços externos.
+
+Os cartões marcados como **Exemplo demonstrativo** são apenas uma prévia de como os conteúdos podem aparecer. Não representam projetos, publicações, valores ou documentos oficiais da associação.
+
+## Solicitar acesso para a equipe
+
+1. Acesse **Área da equipe** ou `/gestao/entrar/`.
+2. Selecione **Solicitar login e senha da equipe**.
+3. Informe nome, e-mail, nome de usuário e uma senha.
+4. Aguarde a análise de um superadministrador da associação. O envio do formulário não ativa a conta nem permite entrar na gestão.
+5. Depois da aprovação, acesse `/gestao/entrar/` com o nome de usuário e a senha escolhidos.
+
+Se a conta não for aprovada, entre em contato com a associação para esclarecer a solicitação.
+
+## Cadastrar projetos e ações
+
+1. Entre na área da equipe.
+2. No painel, escolha **Novo projeto ou ação**.
+3. Informe título, tipo, resumo, descrição e datas disponíveis.
+4. Salve como rascunho para revisar antes de divulgar. Marque **Publicado** somente quando o conteúdo estiver correto e autorizado.
+5. O registro publicado aparece na página inicial e passa a integrar a exportação de projetos e ações.
+
+## Cadastrar uma publicação de transparência
+
+1. No painel, escolha **Nova publicação**.
+2. Selecione a categoria e preencha título e descrição.
+3. Informe valor, data, órgão responsável e documento apenas quando forem aplicáveis e confirmados.
+4. Salve como rascunho para revisão. Marque **Publicado** somente depois da conferência.
+5. A publicação fica disponível no Portal da Transparência e na página inicial após ser publicada.
+
+## Revisar ou corrigir informações
+
+No painel, use as listas de publicações e projetos/ações para abrir e editar os registros. Uma informação marcada como rascunho não é exibida nas páginas públicas. Antes de publicar documentos, confirme se podem ser divulgados e se não contêm dados pessoais que devam permanecer protegidos.
+
+## Dúvidas de acesso
+
+- **Esqueci a senha:** solicite ajuda ao administrador da associação. A recuperação por e-mail não está configurada neste projeto.
+- **Solicitei acesso e ainda não consigo entrar:** aguarde a aprovação; somente o administrador pode liberar a conta.
+- **Não vejo um projeto ou documento:** confira se a equipe cadastrou e marcou o registro como publicado.

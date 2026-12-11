@@ -1,6 +1,9 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
 
-from .models import ProjetoAcao, PublicacaoTransparencia
+from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
 
 
 class AreaRestritaModelForm(forms.ModelForm):
@@ -61,3 +64,63 @@ class ProjetoAcaoForm(AreaRestritaModelForm):
             'data_inicio': forms.DateInput(attrs={'type': 'date'}),
             'data_fim': forms.DateInput(attrs={'type': 'date'}),
         }
+
+
+class SolicitacaoAcessoForm(UserCreationForm):
+    email = forms.EmailField(
+        required=True,
+        label='E-mail para contato',
+    )
+
+    class Meta:
+        model = get_user_model()
+        fields = ('username', 'first_name', 'last_name', 'email')
+        labels = {
+            'username': 'Nome de usuário',
+            'first_name': 'Nome',
+            'last_name': 'Sobrenome',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.order_fields((
+            'first_name',
+            'last_name',
+            'email',
+            'username',
+            'password1',
+            'password2',
+        ))
+        for field in self.fields.values():
+            field.widget.attrs['class'] = (
+                'mt-1 block w-full rounded-lg border border-gray-300 '
+                'bg-white px-3 py-2 text-gray-900 shadow-sm '
+                'focus:border-green-700 focus:outline-none '
+                'focus:ring-2 focus:ring-green-100'
+            )
+        self.fields['email'].widget.attrs['autocomplete'] = 'email'
+        self.fields['username'].widget.attrs['autocomplete'] = 'username'
+        self.fields['password1'].widget.attrs['autocomplete'] = 'new-password'
+        self.fields['password2'].widget.attrs['autocomplete'] = 'new-password'
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        user_model = get_user_model()
+        if user_model.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'Já existe uma conta usando este e-mail. '
+                'Entre em contato com a equipe da associação.'
+            )
+        return email
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+        usuario.email = self.cleaned_data['email']
+        usuario.is_active = False
+        usuario.is_staff = False
+        usuario.is_superuser = False
+        if commit:
+            with transaction.atomic():
+                usuario.save()
+                SolicitacaoAcesso.objects.create(usuario=usuario)
+        return usuario

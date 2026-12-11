@@ -21,7 +21,6 @@ class ProjetoAcaoAdmin(admin.ModelAdmin):
             'fields': ('publicado', 'criado_em'),
         }),
     )
-
 @admin.register(PublicacaoTransparencia)
 class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
 

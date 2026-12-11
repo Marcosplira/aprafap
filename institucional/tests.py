@@ -5,7 +5,7 @@ from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from qrcode.image.svg import SvgPathImage
 
-from .models import ProjetoAcao, PublicacaoTransparencia
+from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
 
 
 @override_settings(STORAGES={
@@ -63,6 +63,7 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.context['dashboard']['publicacoes_bens'], 1)
         self.assertEqual(response.context['dashboard']['documentos'], 1)
         self.assertContains(response, 'Recurso para produção')
+        self.assertContains(response, '💰')
 
     def test_qr_code_returns_svg_for_the_site(self):
         response = self.client.get('/qrcode/')
@@ -96,8 +97,27 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('text/csv', response['Content-Type'])
         self.assertIn("'=1+1", conteudo)
+        self.assertIn('🚜', conteudo)
         self.assertNotIn('Recurso para produção', conteudo)
         self.assertNotIn('Registro ainda não publicado', conteudo)
+
+    def test_project_export_includes_icons_and_only_published_items(self):
+        ProjetoAcao.objects.create(
+            titulo='=1+1',
+            tipo='projeto',
+            resumo='Projeto publicado.',
+            publicado=True,
+        )
+
+        response = self.client.get('/projetos-acoes/exportar/')
+        conteudo = response.content.decode('utf-8-sig')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
+        self.assertIn('📌', conteudo)
+        self.assertIn("'=1+1", conteudo)
+        self.assertIn('Encontro de produtores', conteudo)
+        self.assertNotIn('Ação em preparação', conteudo)
 
     def test_homepage_shows_image_recent_publications_and_staff_link(self):
         response = self.client.get('/')
@@ -111,10 +131,24 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'Assistente digital')
         self.assertContains(response, '/gestao/projetos/novo/')
         self.assertContains(response, 'qrcode/')
+        self.assertContains(response, 'Exportar publicações')
+        self.assertContains(response, 'Exportar projetos e ações')
         self.assertContains(
             response,
             'data-transparency-url="/transparencia/#publicacoes"',
         )
+
+    def test_homepage_uses_clearly_labeled_examples_when_sections_are_empty(self):
+        PublicacaoTransparencia.objects.all().delete()
+        ProjetoAcao.objects.all().delete()
+
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Como funciona o portal')
+        self.assertContains(response, 'Exemplo demonstrativo')
+        self.assertContains(response, 'não representa uma ação real da APRAFAP')
+        self.assertContains(response, 'não é um documento ou registro oficial')
 
     def test_transparency_page_links_to_restricted_publication_form(self):
         response = self.client.get('/transparencia/')
@@ -126,6 +160,128 @@ class TransparenciaDashboardTests(TestCase):
             '/gestao/publicacoes/nova/',
         )
         self.assertContains(response, 'id="assistente-digital"')
+
+    def test_login_page_offers_public_access_request(self):
+        response = self.client.get('/gestao/entrar/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Solicitar login e senha da equipe')
+        self.assertContains(response, '/gestao/cadastrar-acesso/')
+
+    def test_public_access_request_creates_inactive_non_staff_account(self):
+        response = self.client.post(
+            '/gestao/cadastrar-acesso/',
+            {
+                'first_name': 'Pessoa',
+                'last_name': 'Solicitante',
+                'email': 'solicitante@example.com',
+                'username': 'solicitante',
+                'password1': 'T$9mK2!qP8nR',
+                'password2': 'T$9mK2!qP8nR',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], '/gestao/entrar/')
+        user = get_user_model().objects.get(username='solicitante')
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.check_password('T$9mK2!qP8nR'))
+        self.assertTrue(
+            SolicitacaoAcesso.objects.filter(usuario=user).exists()
+        )
+        login_response = self.client.post(
+            '/gestao/entrar/',
+            {
+                'username': 'solicitante',
+                'password': 'T$9mK2!qP8nR',
+            },
+        )
+        self.assertEqual(login_response.status_code, 200)
+        self.assertContains(
+            login_response,
+            'só será liberado depois da aprovação',
+        )
+
+    def test_only_superuser_can_approve_access_requests(self):
+        user = get_user_model().objects.create_user(
+            username='aguardando-aprovacao',
+            password='T$9mK2!qP8nR',
+            is_active=False,
+        )
+        solicitacao = SolicitacaoAcesso.objects.create(usuario=user)
+
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-sem-superuser',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+        self.assertEqual(
+            self.client.get('/gestao/solicitacoes-acesso/').status_code,
+            403,
+        )
+
+        superuser = get_user_model().objects.create_superuser(
+            username='administrador',
+            email='administrador@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(superuser)
+        response = self.client.post(
+            '/gestao/solicitacoes-acesso/',
+            {
+                'solicitacao_id': solicitacao.pk,
+                'acao': 'aprovar',
+            },
+        )
+
+        self.assertRedirects(response, '/gestao/solicitacoes-acesso/')
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertFalse(
+            SolicitacaoAcesso.objects.filter(pk=solicitacao.pk).exists()
+        )
+        self.client.logout()
+        login_response = self.client.post(
+            '/gestao/entrar/',
+            {
+                'username': user.username,
+                'password': 'T$9mK2!qP8nR',
+            },
+        )
+        self.assertEqual(login_response.status_code, 302)
+        self.assertEqual(login_response['Location'], '/gestao/')
+
+    def test_superuser_can_reject_and_remove_pending_access_request(self):
+        user = get_user_model().objects.create_user(
+            username='conta-recusada',
+            password='T$9mK2!qP8nR',
+            is_active=False,
+        )
+        solicitacao = SolicitacaoAcesso.objects.create(usuario=user)
+        superuser = get_user_model().objects.create_superuser(
+            username='admin-recusa',
+            email='admin-recusa@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(superuser)
+
+        response = self.client.post(
+            '/gestao/solicitacoes-acesso/',
+            {
+                'solicitacao_id': solicitacao.pk,
+                'acao': 'recusar',
+            },
+        )
+
+        self.assertRedirects(response, '/gestao/solicitacoes-acesso/')
+        self.assertFalse(
+            get_user_model().objects.filter(pk=user.pk).exists()
+        )
 
     def test_staff_area_redirects_anonymous_visitors_to_custom_login(self):
         response = self.client.get('/gestao/')

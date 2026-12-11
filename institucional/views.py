@@ -9,19 +9,34 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .forms import ProjetoAcaoForm, PublicacaoTransparenciaForm
-from .models import ProjetoAcao, PublicacaoTransparencia
+from .forms import (
+    ProjetoAcaoForm,
+    PublicacaoTransparenciaForm,
+    SolicitacaoAcessoForm,
+)
+from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
 
 
 def staff_required(view_func):
     @wraps(view_func)
     def wrapped_view(request, *args, **kwargs):
         if not request.user.is_staff:
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapped_view
+
+
+def superuser_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(request, *args, **kwargs):
+        if not request.user.is_superuser:
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
 
@@ -44,16 +59,97 @@ def home(request):
     )
 
 
+def solicitar_acesso(request):
+    if request.user.is_authenticated:
+        return redirect('gestao_inicio')
+
+    form = SolicitacaoAcessoForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            'Solicitação enviada. O acesso à gestão só será liberado '
+            'depois da aprovação da associação.',
+        )
+        return redirect('gestao_login')
+
+    return render(
+        request,
+        'institucional/solicitar_acesso.html',
+        {'form': form},
+    )
+
+
 @login_required(login_url='gestao_login')
 @staff_required
 def gestao_inicio(request):
+    solicitacoes_pendentes = (
+        SolicitacaoAcesso.objects.filter(
+            usuario__is_active=False,
+            usuario__is_staff=False,
+            usuario__is_superuser=False,
+        ).count()
+        if request.user.is_superuser
+        else 0
+    )
     return render(
         request,
         'institucional/gestao.html',
         {
             'publicacoes': PublicacaoTransparencia.objects.all()[:10],
             'projetos_acoes': ProjetoAcao.objects.all()[:10],
+            'solicitacoes_pendentes': solicitacoes_pendentes,
         },
+    )
+
+
+@login_required(login_url='gestao_login')
+@superuser_required
+def gestao_solicitacoes_acesso(request):
+    if request.method == 'POST':
+        solicitacao_id = request.POST.get('solicitacao_id', '')
+        if not solicitacao_id.isdecimal():
+            messages.error(request, 'Solicitação inválida.')
+            return redirect('gestao_solicitacoes_acesso')
+        solicitacao = get_object_or_404(
+            SolicitacaoAcesso.objects.select_related('usuario'),
+            pk=solicitacao_id,
+            usuario__is_active=False,
+            usuario__is_staff=False,
+            usuario__is_superuser=False,
+        )
+        acao = request.POST.get('acao')
+        if acao == 'aprovar':
+            usuario = solicitacao.usuario
+            with transaction.atomic():
+                usuario.is_active = True
+                usuario.is_staff = True
+                usuario.save(update_fields=('is_active', 'is_staff'))
+                solicitacao.delete()
+            messages.success(
+                request,
+                f'A conta “{usuario.get_username()}” foi aprovada para a área de gestão.',
+            )
+        elif acao == 'recusar':
+            nome_usuario = solicitacao.usuario.get_username()
+            solicitacao.usuario.delete()
+            messages.success(
+                request,
+                f'A solicitação de “{nome_usuario}” foi recusada e a conta removida.',
+            )
+        else:
+            messages.error(request, 'Ação inválida para a solicitação.')
+        return redirect('gestao_solicitacoes_acesso')
+
+    solicitacoes = SolicitacaoAcesso.objects.filter(
+        usuario__is_active=False,
+        usuario__is_staff=False,
+        usuario__is_superuser=False,
+    ).select_related('usuario')
+    return render(
+        request,
+        'institucional/solicitacoes_acesso.html',
+        {'solicitacoes': solicitacoes},
     )
 
 
@@ -238,6 +334,7 @@ def exportar_transparencia(request):
     resposta.write('\ufeff')
     escritor = csv.writer(resposta, delimiter=';')
     escritor.writerow([
+        'Ícone',
         'Título',
         'Categoria',
         'Descrição',
@@ -247,11 +344,19 @@ def exportar_transparencia(request):
         'Documento',
     ])
 
+    icones_por_categoria = {
+        'financeiro': '💰',
+        'maquinario': '🚜',
+        'implemento': '🛠️',
+        'equipamento': '⚙️',
+        'prestacao': '📄',
+    }
     for item in publicacoes:
         documento_url = (
             request.build_absolute_uri(item.documento.url) if item.documento else ''
         )
         escritor.writerow([
+            icones_por_categoria.get(item.categoria, '📁'),
             _valor_csv(item.titulo),
             _valor_csv(item.get_categoria_display()),
             _valor_csv(item.descricao),
@@ -259,6 +364,42 @@ def exportar_transparencia(request):
             item.data_recebimento.strftime('%d/%m/%Y') if item.data_recebimento else '',
             _valor_csv(item.orgao_responsavel),
             _valor_csv(documento_url),
+        ])
+
+    return resposta
+
+
+def exportar_projetos_acoes(_request):
+    resposta = HttpResponse(content_type='text/csv; charset=utf-8')
+    resposta['Content-Disposition'] = (
+        'attachment; filename="projetos-e-acoes-aprafap.csv"'
+    )
+    resposta.write('\ufeff')
+    escritor = csv.writer(resposta, delimiter=';')
+    escritor.writerow([
+        'Ícone',
+        'Tipo',
+        'Título',
+        'Resumo',
+        'Descrição',
+        'Data de início',
+        'Data de término',
+    ])
+
+    icones_por_tipo = {
+        'projeto': '📌',
+        'atividade': '🤝',
+        'evento': '📅',
+    }
+    for item in ProjetoAcao.objects.filter(publicado=True):
+        escritor.writerow([
+            icones_por_tipo.get(item.tipo, '📁'),
+            _valor_csv(item.get_tipo_display()),
+            _valor_csv(item.titulo),
+            _valor_csv(item.resumo),
+            _valor_csv(item.descricao),
+            item.data_inicio.strftime('%d/%m/%Y') if item.data_inicio else '',
+            item.data_fim.strftime('%d/%m/%Y') if item.data_fim else '',
         ])
 
     return resposta

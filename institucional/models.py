@@ -1,4 +1,5 @@
 
+from django.conf import settings
 from django.db import models
 
 
@@ -82,3 +83,20 @@ class PublicacaoTransparencia(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class SolicitacaoAcesso(models.Model):
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='solicitacao_acesso',
+    )
+    solicitada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['solicitada_em']
+        verbose_name = 'Solicitação de acesso'
+        verbose_name_plural = 'Solicitações de acesso'
+
+    def __str__(self):
+        return f'Solicitação de {self.usuario.get_username()}'
