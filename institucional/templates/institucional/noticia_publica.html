@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ noticia.titulo }} | APRAFAP</title>
+    <meta name="description" content="{{ noticia.resumo }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'institucional/css/style.css' %}">
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+    <header class="bg-green-900 px-6 py-5 text-white shadow">
+        <div class="mx-auto flex max-w-4xl items-center justify-between gap-4">
+            <a href="{% url 'home' %}" class="text-xl font-bold">APRAFAP</a>
+            <a href="{% url 'home' %}#noticias" class="text-sm font-semibold hover:text-yellow-300">
+                Notícias e comunicados
+            </a>
+        </div>
+    </header>
+    <main class="mx-auto max-w-4xl px-6 py-12">
+        <a href="{% url 'home' %}#noticias" class="text-sm font-semibold text-green-800 hover:underline">
+            ← Voltar às notícias
+        </a>
+        <article class="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            {% if noticia.imagem %}
+            <img src="{% url 'imagem_noticia' noticia.pk %}"
+                 alt="Imagem da notícia: {{ noticia.titulo }}"
+                 class="max-h-[28rem] w-full object-cover">
+            {% endif %}
+            <div class="p-8 sm:p-10">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
+                        {{ noticia.get_categoria_display }}
+                    </span>
+                    {% if noticia.publicado_em %}
+                    <time datetime="{{ noticia.publicado_em|date:'Y-m-d' }}" class="text-sm text-gray-500">
+                        {{ noticia.publicado_em|date:"d/m/Y" }}
+                    </time>
+                    {% endif %}
+                </div>
+                <h1 class="mt-5 text-3xl font-bold leading-tight text-green-950 sm:text-4xl">
+                    {{ noticia.titulo }}
+                </h1>
+                <p class="mt-4 text-lg leading-relaxed text-gray-700">{{ noticia.resumo }}</p>
+                <div class="mt-7 whitespace-pre-line leading-relaxed text-gray-700">{{ noticia.conteudo }}</div>
+                <div class="mt-8 border-t border-gray-100 pt-5">
+                    <a href="https://wa.me/?text={{ whatsapp_text|urlencode }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 font-bold text-white hover:bg-green-800">
+                        Compartilhar no WhatsApp
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </article>
+    </main>
+</body>
+</html>

@@ -1,6 +1,12 @@
 
 from django.contrib import admin
-from .models import ProjetoAcao, PublicacaoTransparencia
+from .models import (
+    FotoGaleria,
+    Noticia,
+    Oportunidade,
+    ProjetoAcao,
+    PublicacaoTransparencia,
+)
 
 
 @admin.register(ProjetoAcao)
@@ -73,3 +79,27 @@ class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
             )
         }),
     )
+
+
+@admin.register(Noticia)
+class NoticiaAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'categoria', 'publicado', 'publicado_em')
+    list_filter = ('categoria', 'publicado')
+    search_fields = ('titulo', 'resumo', 'conteudo')
+    readonly_fields = ('criado_em', 'publicado_em')
+
+
+@admin.register(Oportunidade)
+class OportunidadeAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'categoria', 'prazo', 'publicado')
+    list_filter = ('categoria', 'publicado')
+    search_fields = ('titulo', 'resumo', 'descricao')
+    readonly_fields = ('criado_em', 'publicado_em')
+
+
+@admin.register(FotoGaleria)
+class FotoGaleriaAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'categoria', 'data_registro', 'publicado')
+    list_filter = ('categoria', 'publicado', 'data_registro')
+    search_fields = ('titulo', 'legenda')
+    readonly_fields = ('criado_em',)

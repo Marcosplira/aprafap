@@ -7,6 +7,9 @@
        data-management-url="{% url 'gestao_inicio' %}"
        data-qr-url="{% url 'home' %}#qr-code"
        data-about-url="{% url 'home' %}#sobre"
+       data-news-url="{% url 'home' %}#noticias"
+       data-opportunities-url="{% url 'home' %}#oportunidades"
+       data-gallery-url="{% url 'home' %}#galeria"
        data-home-url="{% url 'home' %}#inicio"
        data-manager-summary="{{ dashboard.resumo_automatico|default:'' }}"
        data-manager-recommendation="{{ dashboard.recomendacao|default:'' }}">
@@ -48,6 +51,15 @@
             </button>
             <button type="button" class="assistente-pergunta rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-50">
                 Projetos e ações
+            </button>
+            <button type="button" class="assistente-pergunta rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-50">
+                Notícias recentes
+            </button>
+            <button type="button" class="assistente-pergunta rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-50">
+                Oportunidades para agricultores
+            </button>
+            <button type="button" class="assistente-pergunta rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-50">
+                Galeria de atividades
             </button>
             <button type="button" class="assistente-pergunta rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-50">
                 Resumo dos cadastros

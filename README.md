@@ -58,6 +58,10 @@ O portal busca contribuir para a transparência, organização documental e aces
 - História, missão e objetivos.
 - Informações sobre agricultura familiar.
 - Divulgação de atividades e projetos.
+- Notícias e comunicados com página de leitura e compartilhamento pelo WhatsApp.
+- Oportunidades para agricultores, com categoria, prazo e link de inscrição HTTPS.
+- Galeria pública de atividades com imagens autorizadas e controle de publicação.
+- Indicadores públicos contados somente a partir de projetos, atividades, notícias e publicações divulgados.
 - Identidade visual institucional.
 
 ### 📊 2. Portal da Transparência (`/transparencia/`)
@@ -78,7 +82,7 @@ O portal busca contribuir para a transparência, organização documental e aces
 
 ### Projetos e ações
 
-A equipe pode cadastrar e editar projetos, atividades, eventos e publicações na área de gestão em `/gestao/`. A central de projetos oferece busca, filtros por tipo e situação, paginação, visualização, edição e exclusão, além de impressão de etiquetas QR para iniciativas publicadas. O painel mostra indicadores, gráficos por situação/categoria/tipo e um resumo automático local dos cadastros. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial mostra cartões explicitamente identificados como exemplos demonstrativos.
+A equipe pode cadastrar projetos, notícias, oportunidades, fotos da galeria e publicações na área de gestão em `/gestao/`. Centrais próprias permitem criar, revisar e excluir notícias, oportunidades e fotos; as centrais de publicações e projetos oferecem busca, filtros e paginação. O painel mostra indicadores, gráficos e um resumo local dos cadastros. O assistente público responde perguntas usando informações que já estão publicadas no portal, sem API externa ou geração de respostas por IA. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial apresenta estados vazios em vez de inventar notícias, oportunidades ou fotografias.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 

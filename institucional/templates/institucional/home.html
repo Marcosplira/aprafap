@@ -23,30 +23,41 @@
                 APRAFAP
             </a>
 
-            <div class="hidden md:flex gap-6 items-center">
+            <div class="hidden xl:flex gap-4 items-center text-sm">
                 <a href="#inicio" class="hover:text-yellow-300">Início</a>
                 <a href="#sobre" class="hover:text-yellow-300">Quem somos</a>
                 <a href="#como-funciona" class="hover:text-yellow-300">Como usar</a>
                 <a href="#atividades" class="hover:text-yellow-300">Atividades</a>
                 <a href="#projetos" class="hover:text-yellow-300">Projetos</a>
+                <a href="#noticias" class="hover:text-yellow-300">Notícias</a>
+                <a href="#oportunidades" class="hover:text-yellow-300">Oportunidades</a>
+                <a href="#galeria" class="hover:text-yellow-300">Galeria</a>
                 <a href="#transparencia" class="hover:text-yellow-300">Transparência</a>
                 <a href="{% url 'documentacao' %}" class="hover:text-yellow-300">Documentação</a>
+                <a href="{% url 'gestao_login' %}"
+                   class="rounded-lg border border-white/40 px-3 py-2 font-semibold hover:bg-white/10">
+                    Área da equipe
+                </a>
             </div>
 
-            <button type="button" id="menu-button" class="md:hidden text-2xl" aria-label="Abrir menu"
+            <button type="button" id="menu-button" class="xl:hidden text-2xl" aria-label="Abrir menu"
                 aria-expanded="false">
                 ☰
             </button>
         </nav>
 
-        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+        <div id="mobile-menu" class="hidden xl:hidden px-6 pb-4">
             <a class="block py-2" href="#inicio">Início</a>
             <a class="block py-2" href="#sobre">Quem somos</a>
             <a class="block py-2" href="#como-funciona">Como usar</a>
             <a class="block py-2" href="#atividades">Atividades</a>
             <a class="block py-2" href="#projetos">Projetos</a>
+            <a class="block py-2" href="#noticias">Notícias</a>
+            <a class="block py-2" href="#oportunidades">Oportunidades</a>
+            <a class="block py-2" href="#galeria">Galeria</a>
             <a class="block py-2" href="#transparencia">Transparência</a>
             <a class="block py-2" href="{% url 'documentacao' %}">Documentação</a>
+            <a class="block py-2 font-semibold text-yellow-300" href="{% url 'gestao_login' %}">Área da equipe</a>
         </div>
     </header>
 
@@ -69,12 +80,20 @@
                         do município de Picuí.
                     </p>
 
-                    <a href="#sobre" class="inline-flex mt-8 bg-yellow-400
-                              text-green-950 font-bold px-8 py-3
-                              rounded-lg hover:bg-yellow-300 focus:outline-none
-                              focus:ring-4 focus:ring-yellow-200">
-                        Conheça a associação
-                    </a>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="#projetos" class="inline-flex bg-yellow-400
+                                  text-green-950 font-bold px-6 py-3
+                                  rounded-lg hover:bg-yellow-300 focus:outline-none
+                                  focus:ring-4 focus:ring-yellow-200">
+                            Conheça nossos projetos
+                        </a>
+                        <a href="{% url 'transparencia' %}" class="inline-flex border border-white/60
+                                  text-white font-bold px-6 py-3
+                                  rounded-lg hover:bg-white/10 focus:outline-none
+                                  focus:ring-4 focus:ring-white/40">
+                            Consulte a transparência
+                        </a>
+                    </div>
                 </div>
 
                 <figure class="overflow-hidden rounded-2xl border-4 border-white/20 shadow-2xl">
@@ -85,6 +104,40 @@
                         Ilustração da agricultura familiar e do trabalho no campo.
                     </figcaption>
                 </figure>
+            </div>
+        </section>
+
+        <section class="border-b border-green-100 bg-white px-6 py-8" aria-labelledby="indicadores-publicos-titulo">
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-5 text-center">
+                    <h2 id="indicadores-publicos-titulo" class="text-xl font-bold text-green-950">
+                        Números publicados pela associação
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Indicadores calculados a partir de registros públicos cadastrados.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    <article class="rounded-xl bg-green-50 p-4 text-center">
+                        <p class="text-3xl font-extrabold text-green-800">{{ indicadores_publicos.projetos }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-700">Projetos publicados</p>
+                    </article>
+                    <article class="rounded-xl bg-green-50 p-4 text-center">
+                        <p class="text-3xl font-extrabold text-green-800">{{ indicadores_publicos.atividades }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-700">Atividades e eventos</p>
+                    </article>
+                    <article class="rounded-xl bg-green-50 p-4 text-center">
+                        <p class="text-3xl font-extrabold text-green-800">{{ indicadores_publicos.noticias }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-700">Notícias publicadas</p>
+                    </article>
+                    <article class="rounded-xl bg-green-50 p-4 text-center">
+                        <p class="text-3xl font-extrabold text-green-800">{{ indicadores_publicos.publicacoes }}</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-700">Publicações de transparência</p>
+                    </article>
+                </div>
+                <p class="mt-3 text-center text-xs text-gray-500">
+                    Os números refletem apenas dados publicados; não há contagem de associados porque esse cadastro não faz parte do portal.
+                </p>
             </div>
         </section>
 
@@ -119,7 +172,7 @@
                         Como funciona o portal
                     </h2>
                     <p class="mt-4 leading-relaxed text-gray-700">
-                        Este projeto reúne a apresentação institucional da APRAFAP, projetos e ações divulgados pela associação e um espaço público de transparência. Os conteúdos oficiais só aparecem depois de cadastrados e publicados pela equipe autorizada.
+                        Este portal reúne informações institucionais, projetos e ações, notícias, oportunidades, fotos autorizadas e transparência. Os conteúdos oficiais só aparecem depois de cadastrados e publicados pela equipe autorizada.
                     </p>
                 </div>
 
@@ -342,6 +395,150 @@
             </div>
         </section>
 
+        <section id="noticias" class="scroll-mt-24 bg-white px-6 py-16">
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <span class="text-sm font-bold uppercase tracking-wider text-green-700">Informação da associação</span>
+                        <h2 class="mt-2 text-3xl font-bold text-green-950">Notícias e comunicados</h2>
+                        <p class="mt-2 max-w-2xl text-gray-600">
+                            Avisos, reuniões, eventos e capacitações divulgados oficialmente pela APRAFAP.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {% for noticia in noticias %}
+                    <article class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+                        {% if noticia.imagem %}
+                        <img src="{% url 'imagem_noticia' noticia.pk %}"
+                             alt="Imagem da notícia: {{ noticia.titulo }}"
+                             loading="lazy"
+                             class="h-48 w-full object-cover">
+                        {% endif %}
+                        <div class="p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
+                                    {{ noticia.get_categoria_display }}
+                                </span>
+                                {% if noticia.publicado_em %}
+                                <time datetime="{{ noticia.publicado_em|date:'Y-m-d' }}" class="text-xs text-gray-500">
+                                    {{ noticia.publicado_em|date:"d/m/Y" }}
+                                </time>
+                                {% endif %}
+                            </div>
+                            <h3 class="mt-4 text-lg font-bold text-gray-900">{{ noticia.titulo }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ noticia.resumo }}</p>
+                            <div class="mt-5 flex flex-wrap items-center gap-4">
+                                <a href="{% url 'noticia_publica' noticia.pk %}"
+                                   class="font-bold text-green-800 hover:underline">
+                                    Ler notícia →
+                                </a>
+                                <a href="https://wa.me/?text={{ noticia.titulo|urlencode }}%20{{ request.build_absolute_uri }}{% url 'noticia_publica' noticia.pk %}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="text-sm font-semibold text-green-700 hover:underline">
+                                    Compartilhar no WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="rounded-xl border border-dashed border-green-300 bg-green-50 p-8 text-center md:col-span-2 lg:col-span-3">
+                        <h3 class="font-bold text-green-950">Notícias e comunicados aparecerão aqui</h3>
+                        <p class="mt-2 text-sm text-gray-600">
+                            A equipe publicará avisos e informações confirmadas da associação.
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section id="oportunidades" class="scroll-mt-24 bg-green-50 px-6 py-16">
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">Para agricultores e famílias rurais</span>
+                    <h2 class="mt-2 text-3xl font-bold text-green-950">Oportunidades</h2>
+                    <p class="mt-2 max-w-2xl text-gray-600">
+                        Cursos, programas, editais, chamadas públicas e eventos cadastrados pela associação.
+                    </p>
+                </div>
+                <div class="grid gap-5 md:grid-cols-2">
+                    {% for oportunidade in oportunidades %}
+                    <article class="rounded-xl border border-green-100 bg-white p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase text-blue-800">
+                                {{ oportunidade.get_categoria_display }}
+                            </span>
+                            {% if oportunidade.prazo %}
+                            <time datetime="{{ oportunidade.prazo|date:'Y-m-d' }}" class="text-sm font-semibold text-gray-600">
+                                Prazo: {{ oportunidade.prazo|date:"d/m/Y" }}
+                            </time>
+                            {% else %}
+                            <span class="text-sm text-gray-500">Prazo não informado</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="mt-4 text-xl font-bold text-green-950">{{ oportunidade.titulo }}</h3>
+                        <p class="mt-2 leading-relaxed text-gray-600">{{ oportunidade.resumo }}</p>
+                        <a href="{% url 'oportunidade_publica' oportunidade.pk %}"
+                           class="mt-5 inline-flex font-bold text-green-800 hover:underline">
+                            Ver detalhes →
+                        </a>
+                    </article>
+                    {% empty %}
+                    <div class="rounded-xl border border-dashed border-green-300 bg-white p-8 text-center md:col-span-2">
+                        <h3 class="font-bold text-green-950">Ainda não há oportunidades publicadas</h3>
+                        <p class="mt-2 text-sm text-gray-600">
+                            Consulte esta área novamente para ver cursos, editais e atividades confirmados.
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="mt-5 text-xs text-gray-500">
+                    Confira prazos e requisitos com a organização responsável. O portal divulga as informações cadastradas pela associação.
+                </p>
+            </div>
+        </section>
+
+        <section id="galeria" class="scroll-mt-24 bg-white px-6 py-16">
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-8">
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">Registros autorizados</span>
+                    <h2 class="mt-2 text-3xl font-bold text-green-950">Galeria de atividades</h2>
+                    <p class="mt-2 text-gray-600">
+                        Fotografias de atividades e eventos divulgadas pela associação.
+                    </p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for foto in fotos_galeria %}
+                    <figure class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+                        <img src="{% url 'imagem_galeria' foto.pk %}"
+                             alt="{{ foto.titulo }}{% if foto.legenda %}: {{ foto.legenda }}{% endif %}"
+                             loading="lazy"
+                             class="h-60 w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-green-700">
+                                {{ foto.get_categoria_display }}
+                            </span>
+                            <h3 class="mt-1 font-bold text-green-950">{{ foto.titulo }}</h3>
+                            {% if foto.legenda %}<p class="mt-1 text-sm text-gray-600">{{ foto.legenda }}</p>{% endif %}
+                            <time datetime="{{ foto.data_registro|date:'Y-m-d' }}" class="mt-2 block text-xs text-gray-500">
+                                {{ foto.data_registro|date:"d/m/Y" }}
+                            </time>
+                        </figcaption>
+                    </figure>
+                    {% empty %}
+                    <div class="rounded-xl border border-dashed border-green-300 bg-green-50 p-8 text-center sm:col-span-2 lg:col-span-3">
+                        <h3 class="font-bold text-green-950">A galeria receberá fotos autorizadas</h3>
+                        <p class="mt-2 text-sm text-gray-600">
+                            Nenhuma foto foi publicada. A equipe poderá adicionar registros quando houver imagens aprovadas para divulgação.
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
         <!-- PUBLICAÇÕES RECENTES -->
         <section id="publicacoes-recentes" class="bg-gray-50 py-16 px-6">
             <div class="max-w-6xl mx-auto">
@@ -500,9 +697,10 @@
         </div>
     </footer>
 
+    {{ assistant_public_items|json_script:"assistant-public-items" }}
     {% include 'institucional/partials/assistente.html' %}
 
-    <script src="{% static 'institucional/js/script.js' %}?v=6"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=7"></script>
 
 </body>
 

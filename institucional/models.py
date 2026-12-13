@@ -4,9 +4,12 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.utils import timezone
 
 
 MAX_PROJETO_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_CONTEUDO_IMAGE_SIZE = 5 * 1024 * 1024
+IMAGE_EXTENSIONS = ('jpg', 'jpeg', 'png', 'webp')
 VIDEO_HOSTS = {
     'youtube.com',
     'www.youtube.com',
@@ -37,6 +40,28 @@ def validate_video_url(value):
     ):
         raise ValidationError(
             'Use um link HTTPS do YouTube ou Vimeo para o vídeo.'
+        )
+
+
+def validate_portal_image_size(image):
+    if image.size > MAX_CONTEUDO_IMAGE_SIZE:
+        raise ValidationError('A imagem deve ter no máximo 5 MB.')
+
+
+def validate_https_url(value):
+    try:
+        parsed_url = urlsplit(value)
+    except ValueError as error:
+        raise ValidationError('Informe um endereço HTTPS válido.') from error
+
+    if (
+        parsed_url.scheme != 'https'
+        or not parsed_url.hostname
+        or parsed_url.username
+        or parsed_url.password
+    ):
+        raise ValidationError(
+            'Use um endereço HTTPS válido, sem usuário ou senha no link.'
         )
 
 
@@ -77,6 +102,122 @@ class ProjetoAcao(models.Model):
         ordering = ['-criado_em']
         verbose_name = 'Projeto ou ação'
         verbose_name_plural = 'Projetos e ações'
+
+    def __str__(self):
+        return self.titulo
+
+
+class Noticia(models.Model):
+    CATEGORIAS = [
+        ('comunicado', 'Comunicado'),
+        ('reuniao', 'Reunião'),
+        ('evento', 'Evento'),
+        ('capacitacao', 'Curso e capacitação'),
+        ('institucional', 'Institucional'),
+    ]
+
+    titulo = models.CharField(max_length=180)
+    categoria = models.CharField(max_length=24, choices=CATEGORIAS)
+    resumo = models.CharField(max_length=280)
+    conteudo = models.TextField()
+    imagem = models.ImageField(
+        'Imagem (opcional)',
+        upload_to='noticias/',
+        blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=IMAGE_EXTENSIONS),
+            validate_portal_image_size,
+        ],
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    publicado_em = models.DateTimeField(blank=True, null=True, editable=False)
+    publicado = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-publicado_em', '-criado_em']
+        verbose_name = 'Notícia ou comunicado'
+        verbose_name_plural = 'Notícias e comunicados'
+
+    def save(self, *args, **kwargs):
+        if self.publicado and not self.publicado_em:
+            self.publicado_em = timezone.now()
+        elif not self.publicado:
+            self.publicado_em = None
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.titulo
+
+
+class Oportunidade(models.Model):
+    CATEGORIAS = [
+        ('curso', 'Cursos e capacitações'),
+        ('programa', 'Programas de incentivo'),
+        ('edital', 'Editais e chamadas públicas'),
+        ('evento', 'Eventos'),
+        ('comercializacao', 'Comercialização'),
+        ('outro', 'Outra oportunidade'),
+    ]
+
+    titulo = models.CharField(max_length=180)
+    categoria = models.CharField(max_length=24, choices=CATEGORIAS)
+    resumo = models.CharField(max_length=280)
+    descricao = models.TextField()
+    prazo = models.DateField(blank=True, null=True)
+    link_inscricao = models.URLField(
+        'Link externo seguro (HTTPS)',
+        max_length=500,
+        blank=True,
+        validators=[validate_https_url],
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    publicado_em = models.DateTimeField(blank=True, null=True, editable=False)
+    publicado = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['prazo', '-criado_em']
+        verbose_name = 'Oportunidade'
+        verbose_name_plural = 'Oportunidades'
+
+    def save(self, *args, **kwargs):
+        if self.publicado and not self.publicado_em:
+            self.publicado_em = timezone.now()
+        elif not self.publicado:
+            self.publicado_em = None
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.titulo
+
+
+class FotoGaleria(models.Model):
+    CATEGORIAS = [
+        ('atividade', 'Atividade'),
+        ('reuniao', 'Reunião'),
+        ('evento', 'Evento'),
+        ('visita', 'Visita técnica'),
+        ('capacitacao', 'Curso e capacitação'),
+        ('equipamento', 'Entrega ou uso de equipamento'),
+    ]
+
+    titulo = models.CharField(max_length=180)
+    categoria = models.CharField(max_length=24, choices=CATEGORIAS)
+    legenda = models.CharField(max_length=280, blank=True)
+    imagem = models.ImageField(
+        upload_to='galeria/',
+        validators=[
+            FileExtensionValidator(allowed_extensions=IMAGE_EXTENSIONS),
+            validate_portal_image_size,
+        ],
+    )
+    data_registro = models.DateField(default=timezone.localdate)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    publicado = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-data_registro', '-criado_em']
+        verbose_name = 'Foto da galeria'
+        verbose_name_plural = 'Galeria de atividades'
 
     def __str__(self):
         return self.titulo

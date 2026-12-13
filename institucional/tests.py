@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -7,10 +8,14 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 from qrcode.image.svg import SvgPathImage
 
-from .forms import ProjetoAcaoForm
+from .forms import OportunidadeForm, ProjetoAcaoForm
 from .models import (
+    FotoGaleria,
+    Noticia,
+    Oportunidade,
     ProjetoAcao,
     PublicacaoTransparencia,
     SolicitacaoAcesso,
@@ -177,14 +182,18 @@ class TransparenciaDashboardTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'institucional/images/agricultura-familiar.jpeg')
-        self.assertNotContains(response, 'Registros visuais')
-        self.assertNotContains(response, 'id="galeria"')
+        self.assertContains(response, 'id="galeria"')
+        self.assertContains(response, 'Galeria de atividades')
+        self.assertContains(response, 'Notícias e comunicados')
+        self.assertContains(response, 'Oportunidades')
         self.assertContains(response, 'Publicações recentes')
         self.assertContains(response, 'Recurso para produção')
         self.assertContains(response, 'Encontro de produtores')
         self.assertNotContains(response, 'Ação em preparação')
         self.assertContains(response, 'Assistente digital')
         self.assertContains(response, '/gestao/projetos/novo/')
+        self.assertContains(response, reverse('gestao_login'))
+        self.assertContains(response, 'Área da equipe')
         self.assertContains(response, 'qrcode/')
         self.assertContains(response, 'Exportar publicações')
         self.assertContains(response, 'Exportar projetos e ações')
@@ -193,6 +202,166 @@ class TransparenciaDashboardTests(TestCase):
             response,
             'data-transparency-url="/transparencia/#publicacoes"',
         )
+
+    @patch(
+        'institucional.views.timezone.localdate',
+        return_value=date(2026, 12, 13),
+    )
+    def test_homepage_uses_live_public_counts_and_only_active_opportunities(
+        self,
+        _localdate,
+    ):
+        Noticia.objects.create(
+            titulo='Comunicado publicado',
+            categoria='comunicado',
+            resumo='Informação confirmada.',
+            conteudo='Texto oficial.',
+            publicado=True,
+        )
+        Noticia.objects.create(
+            titulo='Comunicado em rascunho',
+            categoria='comunicado',
+            resumo='Não divulgar.',
+            conteudo='Rascunho.',
+            publicado=False,
+        )
+        Oportunidade.objects.create(
+            titulo='Edital com prazo vigente',
+            categoria='edital',
+            resumo='Inscrições abertas.',
+            descricao='Consulte as condições.',
+            prazo=date(2026, 12, 23),
+            link_inscricao='https://example.org/inscricao',
+            publicado=True,
+        )
+        Oportunidade.objects.create(
+            titulo='Edital encerrado',
+            categoria='edital',
+            resumo='Prazo encerrado.',
+            descricao='Inscrições encerradas.',
+            prazo=date(2026, 12, 12),
+            publicado=True,
+        )
+
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        indicators = response.context['indicadores_publicos']
+        self.assertEqual(indicators['projetos'], 0)
+        self.assertEqual(indicators['atividades'], 1)
+        self.assertEqual(indicators['noticias'], 1)
+        self.assertEqual(indicators['publicacoes'], 2)
+        self.assertContains(response, 'Comunicado publicado')
+        self.assertNotContains(response, 'Comunicado em rascunho')
+        self.assertContains(response, 'Edital com prazo vigente')
+        self.assertNotContains(response, 'Edital encerrado')
+
+    def test_published_news_and_opportunities_have_public_details(self):
+        news = Noticia.objects.create(
+            titulo='Reunião da associação',
+            categoria='reuniao',
+            resumo='Convite para reunião.',
+            conteudo='Informações da reunião.',
+            publicado=True,
+        )
+        draft_news = Noticia.objects.create(
+            titulo='Comunicado privado',
+            categoria='comunicado',
+            resumo='Rascunho.',
+            conteudo='Não publicado.',
+            publicado=False,
+        )
+        opportunity = Oportunidade.objects.create(
+            titulo='Curso publicado',
+            categoria='curso',
+            resumo='Curso para produtores.',
+            descricao='Consulte os detalhes.',
+            link_inscricao='https://example.org/curso',
+            publicado=True,
+        )
+        draft_opportunity = Oportunidade.objects.create(
+            titulo='Curso em rascunho',
+            categoria='curso',
+            resumo='Ainda não publicar.',
+            descricao='Rascunho.',
+            publicado=False,
+        )
+
+        news_response = self.client.get(
+            reverse('noticia_publica', args=[news.pk])
+        )
+        draft_news_response = self.client.get(
+            reverse('noticia_publica', args=[draft_news.pk])
+        )
+        opportunity_response = self.client.get(
+            reverse('oportunidade_publica', args=[opportunity.pk])
+        )
+        draft_opportunity_response = self.client.get(
+            reverse('oportunidade_publica', args=[draft_opportunity.pk])
+        )
+
+        self.assertEqual(news_response.status_code, 200)
+        self.assertContains(news_response, 'Compartilhar no WhatsApp')
+        self.assertEqual(draft_news_response.status_code, 404)
+        self.assertEqual(opportunity_response.status_code, 200)
+        self.assertContains(opportunity_response, 'https://example.org/curso')
+        self.assertEqual(draft_opportunity_response.status_code, 404)
+
+    def test_news_and_opportunity_forms_require_https_external_links(self):
+        form_data = {
+            'titulo': 'Oportunidade',
+            'categoria': 'curso',
+            'resumo': 'Curso para agricultores.',
+            'descricao': 'Detalhes confirmados.',
+            'link_inscricao': 'http://example.org/curso',
+        }
+
+        form = OportunidadeForm(data=form_data)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('link_inscricao', form.errors)
+
+    def test_gallery_image_is_only_served_for_published_entries(self):
+        image_buffer = BytesIO()
+        Image.new('RGB', (1, 1), color='green').save(image_buffer, format='PNG')
+        image_content = image_buffer.getvalue()
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                published_photo = FotoGaleria.objects.create(
+                    titulo='Foto de atividade autorizada',
+                    categoria='atividade',
+                    imagem=SimpleUploadedFile(
+                        'atividade.png',
+                        image_content,
+                        content_type='image/png',
+                    ),
+                    publicado=True,
+                )
+                draft_photo = FotoGaleria.objects.create(
+                    titulo='Foto ainda em revisão',
+                    categoria='reuniao',
+                    imagem=SimpleUploadedFile(
+                        'rascunho.png',
+                        image_content,
+                        content_type='image/png',
+                    ),
+                    publicado=False,
+                )
+
+                published_response = self.client.get(
+                    reverse('imagem_galeria', args=[published_photo.pk])
+                )
+                draft_response = self.client.get(
+                    reverse('imagem_galeria', args=[draft_photo.pk])
+                )
+
+                self.assertEqual(published_response.status_code, 200)
+                self.assertEqual(published_response['Content-Type'], 'image/png')
+                self.assertEqual(
+                    b''.join(published_response.streaming_content),
+                    image_content,
+                )
+                self.assertEqual(draft_response.status_code, 404)
 
     def test_public_documentation_explains_site_and_access_flow(self):
         response = self.client.get('/documentacao/')
@@ -404,6 +573,7 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'O que devo fazer agora?')
         self.assertContains(response, reverse('gestao_projetos'))
         self.assertContains(response, reverse('gestao_projetos_etiquetas'))
+        self.assertContains(response, 'Atalhos rápidos da gestão')
         self.assertContains(
             response,
             'aria-label="Excluir publicação: Recurso para produção"',
@@ -665,6 +835,106 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'Recurso para produção')
         self.assertNotContains(response, 'Registro ainda não publicado')
         self.assertContains(response, 'Buscar e filtrar')
+
+    def test_staff_can_manage_news_opportunities_and_gallery(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-conteudos',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(reverse('gestao_conteudos'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Notícias e comunicados')
+        self.assertContains(response, 'Oportunidades')
+        self.assertContains(response, 'Galeria de atividades')
+
+        news_response = self.client.post(
+            reverse('gestao_conteudo_novo', args=['noticias']),
+            {
+                'titulo': 'Notícia cadastrada pela equipe',
+                'categoria': 'comunicado',
+                'resumo': 'Aviso oficial.',
+                'conteudo': 'Conteúdo revisado pela associação.',
+                'publicado': 'on',
+            },
+        )
+        opportunity_response = self.client.post(
+            reverse('gestao_conteudo_novo', args=['oportunidades']),
+            {
+                'titulo': 'Capacitação cadastrada',
+                'categoria': 'curso',
+                'resumo': 'Formação confirmada.',
+                'descricao': 'Detalhes e instruções.',
+                'link_inscricao': 'https://example.org/capacitacao',
+                'publicado': 'on',
+            },
+        )
+
+        self.assertRedirects(news_response, reverse('gestao_conteudos'))
+        self.assertRedirects(opportunity_response, reverse('gestao_conteudos'))
+        news = Noticia.objects.get(titulo='Notícia cadastrada pela equipe')
+        opportunity = Oportunidade.objects.get(
+            titulo='Capacitação cadastrada'
+        )
+        self.assertIsNotNone(news.publicado_em)
+        self.assertIsNotNone(opportunity.publicado_em)
+
+        image_buffer = BytesIO()
+        Image.new('RGB', (1, 1), color='green').save(image_buffer, format='PNG')
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                gallery_response = self.client.post(
+                    reverse('gestao_conteudo_novo', args=['galeria']),
+                    {
+                        'titulo': 'Registro da atividade',
+                        'categoria': 'atividade',
+                        'legenda': 'Imagem autorizada.',
+                        'data_registro': '2026-12-13',
+                        'publicado': 'on',
+                        'imagem': SimpleUploadedFile(
+                            'atividade.png',
+                            image_buffer.getvalue(),
+                            content_type='image/png',
+                        ),
+                    },
+                )
+
+                self.assertRedirects(
+                    gallery_response,
+                    reverse('gestao_conteudos'),
+                )
+                self.assertTrue(
+                    FotoGaleria.objects.filter(
+                        titulo='Registro da atividade',
+                        publicado=True,
+                    ).exists()
+                )
+
+        delete_response = self.client.post(
+            reverse(
+                'gestao_conteudo_excluir',
+                args=['noticias', news.pk],
+            )
+        )
+        self.assertRedirects(delete_response, reverse('gestao_conteudos'))
+        self.assertFalse(Noticia.objects.filter(pk=news.pk).exists())
+
+    def test_non_staff_cannot_access_editorial_content_management(self):
+        user = get_user_model().objects.create_user(
+            username='visitante-conteudo',
+            password='senha-de-teste',
+        )
+        self.client.force_login(user)
+
+        manager_response = self.client.get(reverse('gestao_conteudos'))
+        create_response = self.client.get(
+            reverse('gestao_conteudo_novo', args=['noticias'])
+        )
+
+        self.assertEqual(manager_response.status_code, 403)
+        self.assertEqual(create_response.status_code, 403)
 
     def test_staff_can_open_printable_qr_labels_for_published_projects(self):
         staff_user = get_user_model().objects.create_user(

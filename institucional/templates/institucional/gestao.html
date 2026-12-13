@@ -34,6 +34,29 @@
             </p>
         </div>
 
+        <nav class="mb-8 flex flex-wrap gap-3" aria-label="Atalhos rápidos da gestão">
+            <a href="{% url 'gestao_publicacoes' %}"
+               class="inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-3 font-bold text-white hover:bg-green-700">
+                Gerenciar publicações
+            </a>
+            <a href="{% url 'gestao_projetos' %}"
+               class="inline-flex items-center gap-2 rounded-lg border border-green-800 bg-white px-4 py-3 font-bold text-green-900 hover:bg-green-50">
+                Gerenciar projetos e ações
+            </a>
+            <a href="{% url 'gestao_conteudos' %}"
+               class="inline-flex items-center gap-2 rounded-lg border border-green-800 bg-white px-4 py-3 font-bold text-green-900 hover:bg-green-50">
+                Notícias, oportunidades e galeria
+            </a>
+            <a href="{% url 'gestao_publicacao_nova' %}"
+               class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50">
+                Nova publicação
+            </a>
+            <a href="{% url 'gestao_projeto_novo' %}"
+               class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50">
+                Novo projeto ou ação
+            </a>
+        </nav>
+
         {% if messages %}
         <div class="mb-6 space-y-2" aria-live="polite">
             {% for message in messages %}

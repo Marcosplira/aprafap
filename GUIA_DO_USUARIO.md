@@ -15,7 +15,7 @@ Os cartões marcados como **Exemplo demonstrativo** são apenas uma prévia de c
 
 ## Solicitar acesso para a equipe
 
-1. Acesse **Área da equipe** ou `/gestao/entrar/`.
+1. Na página inicial, use o botão **Área da equipe** no menu superior ou abra `/gestao/entrar/`.
 2. Selecione **Solicitar login e senha da equipe**.
 3. Informe nome, e-mail, nome de usuário e uma senha.
 4. Aguarde a análise de um superadministrador da associação. O envio do formulário não ativa a conta nem permite entrar na gestão.
@@ -51,10 +51,20 @@ Rascunhos não recebem etiquetas públicas e não podem ser acessados pelo link 
 
 ## Gerenciar publicações existentes
 
-1. No painel de gestão, use **Buscar e gerenciar todas as publicações**.
-2. Pesquise pelo título, descrição ou órgão responsável.
-3. Use os filtros de situação e categoria; a lista permite avançar entre páginas.
-4. Os botões de ação permitem abrir a publicação no portal, editar ou excluir o registro. A exclusão pede confirmação.
+1. Entre pelo botão **Área da equipe** na página inicial e faça login.
+2. No topo do painel, escolha **Gerenciar publicações** ou, na seção de publicações recentes, use **Buscar e gerenciar todas as publicações**.
+3. Pesquise pelo título, descrição ou órgão responsável.
+4. Use os filtros de situação e categoria; a lista permite avançar entre páginas.
+5. Os botões de ação permitem abrir a publicação no portal, editar ou excluir o registro. A exclusão pede confirmação.
+
+## Publicar notícias, oportunidades e fotos
+
+1. Entre na área da equipe e abra **Notícias, oportunidades e galeria** no topo do painel.
+2. Escolha **Nova notícia**, **Nova oportunidade** ou **Adicionar foto**.
+3. Use textos e informações confirmados pela associação. Para oportunidades, revise o prazo e informe somente o link oficial em HTTPS.
+4. Para fotos, confirme a autorização de divulgação das pessoas retratadas; imagens JPG, PNG e WebP são aceitas até 5 MB.
+5. Salve como rascunho para revisar ou marque como publicado para exibir na página inicial. Notícias podem ser compartilhadas pelo WhatsApp; oportunidades com prazo vencido deixam de aparecer na listagem pública.
+6. Edite ou exclua registros na central de conteúdo. A exclusão pede confirmação e remove o cadastro.
 
 ## Usar o painel de resumo da gestão
 
@@ -63,9 +73,10 @@ Ao entrar em `/gestao/`, a equipe encontra indicadores atualizados a partir dos 
 - total de publicações, projetos/ações, itens publicados e rascunhos;
 - documentos anexados e soma dos valores informados em publicações publicadas;
 - gráficos por situação, categoria de publicação e tipo de projeto/ação;
+- notícias, oportunidades e galeria de fotos cadastradas pela equipe;
 - agenda com projetos e ações de início futuro ou período ativo, com atalho para revisão;
 - um resumo automático com contagens, categorias e tipos mais frequentes, valores informados e recomendações de revisão;
-- o assistente digital da gestão explica o resumo e oferece atalhos para criar cadastros. Os dados não são enviados a serviços externos nem aparecem no assistente das páginas públicas.
+- O assistente digital explica o resumo e oferece atalhos para criar cadastros. Na página pública, pode localizar notícias, oportunidades, projetos e publicações já divulgados. As respostas seguem regras locais; não são geradas por IA e não são enviadas a serviços externos.
 
 Os gráficos incluem rascunhos, exceto quando o indicador disser que considera somente itens publicados. A soma de valores é apenas a soma dos valores informados em publicações marcadas como publicadas; não representa saldo bancário. O resumo e as recomendações são calculados localmente por regras e métricas, não usam IA generativa e não enviam os dados do painel a serviços externos.
 

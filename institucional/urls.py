@@ -7,6 +7,22 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('documentacao/', views.documentacao, name='documentacao'),
     path('qrcode/', views.site_qrcode, name='site_qrcode'),
+    path('noticias/<int:pk>/', views.noticia_publica, name='noticia_publica'),
+    path(
+        'noticias/<int:pk>/imagem/',
+        views.imagem_noticia,
+        name='imagem_noticia',
+    ),
+    path(
+        'oportunidades/<int:pk>/',
+        views.oportunidade_publica,
+        name='oportunidade_publica',
+    ),
+    path(
+        'galeria/<int:pk>/imagem/',
+        views.imagem_galeria,
+        name='imagem_galeria',
+    ),
     path(
         'gestao/entrar/',
         auth_views.LoginView.as_view(
@@ -41,6 +57,26 @@ urlpatterns = [
         'gestao/publicacoes/',
         views.gestao_publicacoes,
         name='gestao_publicacoes',
+    ),
+    path(
+        'gestao/conteudos/',
+        views.gestao_conteudos,
+        name='gestao_conteudos',
+    ),
+    path(
+        'gestao/conteudos/<slug:tipo>/novo/',
+        views.gestao_conteudo_novo,
+        name='gestao_conteudo_novo',
+    ),
+    path(
+        'gestao/conteudos/<slug:tipo>/<int:pk>/editar/',
+        views.gestao_conteudo_editar,
+        name='gestao_conteudo_editar',
+    ),
+    path(
+        'gestao/conteudos/<slug:tipo>/<int:pk>/excluir/',
+        views.gestao_conteudo_excluir,
+        name='gestao_conteudo_excluir',
     ),
     path(
         'gestao/publicacoes/nova/',

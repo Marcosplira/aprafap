@@ -39,6 +39,10 @@ if (
 ) {
     const managerSummary = assistant.dataset.managerSummary.trim();
     const managerRecommendation = assistant.dataset.managerRecommendation.trim();
+    const publicItemsElement = document.getElementById("assistant-public-items");
+    const assistantPublicItems = publicItemsElement
+        ? JSON.parse(publicItemsElement.textContent)
+        : null;
     const welcomeMessage = assistantMessages.querySelector("[data-assistant-welcome]");
     if (welcomeMessage) {
         const hour = new Date().getHours();
@@ -125,6 +129,9 @@ if (
         const asksToManage = /cadastr|editar|gerenciar|publicar|rascunho|painel/.test(normalized);
         const asksAboutProjects = /projeto|acao|atividade|evento/.test(normalized);
         const asksAboutPublications = /publicac|document|recurso|contas|financeir/.test(normalized);
+        const asksAboutNews = /noticia|comunicad|reuniao/.test(normalized);
+        const asksAboutOpportunities = /oportunidade|curso|capacitac|edital|chamada publica|programa de incentivo/.test(normalized);
+        const asksAboutGallery = /galeria|foto|fotografia|imagem/.test(normalized);
         const asksAboutSummary = /resum|indicador|grafic|dashboard/.test(normalized);
         const asksForRecommendation = /proximo passo|sugest|recomend|orientac|como melhorar|o que devo fazer/.test(normalized);
 
@@ -233,6 +240,76 @@ if (
             );
         }
 
+        if (asksAboutNews) {
+            const news = assistantPublicItems ? assistantPublicItems.news : [];
+            if (!assistantPublicItems) {
+                return respond(
+                    "Consulte as notícias e os comunicados publicados na página inicial.",
+                    {
+                        href: assistant.dataset.newsUrl,
+                        label: "Ver notícias e comunicados",
+                    },
+                );
+            }
+            const actions = news.map((item, index) => ({
+                href: item.url,
+                label: `Abrir notícia ${index + 1}`,
+            }));
+            const details = news.length
+                ? `Notícias e comunicados publicados:\n${news.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
+                : "Não há notícias ou comunicados publicados no momento.";
+            return respond(
+                details,
+                null,
+                actions,
+            );
+        }
+
+        if (asksAboutOpportunities) {
+            const opportunities = assistantPublicItems
+                ? assistantPublicItems.opportunities
+                : [];
+            if (!assistantPublicItems) {
+                return respond(
+                    "Consulte os cursos, editais e oportunidades divulgados na página inicial.",
+                    {
+                        href: assistant.dataset.opportunitiesUrl,
+                        label: "Ver oportunidades",
+                    },
+                );
+            }
+            const actions = opportunities.map((item, index) => ({
+                href: item.url,
+                label: `Ver oportunidade ${index + 1}`,
+            }));
+            const details = opportunities.length
+                ? `Oportunidades publicadas:\n${opportunities.map((item) => `${item.title}${item.deadline ? ` — prazo: ${item.deadline}` : ""}: ${item.summary}`).join("\n")}`
+                : "Não há oportunidades publicadas com prazo vigente no momento.";
+            return respond(
+                details,
+                null,
+                actions,
+            );
+        }
+
+        if (asksAboutGallery) {
+            const gallery = assistantPublicItems
+                ? assistantPublicItems.gallery
+                : [];
+            const galleryDetails = gallery.length
+                ? `Fotos publicadas na galeria:\n${gallery.map((item) => item.title).join("\n")}`
+                : "A galeria exibe fotografias autorizadas cadastradas pela associação.";
+            return respond(
+                assistantPublicItems && assistantPublicItems.galleryCount
+                    ? `${galleryDetails}\nTotal publicado: ${assistantPublicItems.galleryCount}.`
+                    : galleryDetails,
+                {
+                    href: assistant.dataset.galleryUrl,
+                    label: "Ver galeria de atividades",
+                },
+            );
+        }
+
         if (/qr|celular|camera|codigo/.test(normalized)) {
             return respond(
                 "Use a câmera do celular para ler o QR Code e abrir o endereço público do site.",
@@ -244,22 +321,44 @@ if (
         }
 
         if (asksAboutPublications || /transparen|filtro|buscar|consulta/.test(normalized)) {
+            const publications = assistantPublicItems
+                ? assistantPublicItems.publications
+                : [];
+            const actions = publications.map((item, index) => ({
+                href: item.url,
+                label: `Abrir publicação ${index + 1}`,
+            }));
+            const details = publications.length
+                ? `Publicações recentes no portal:\n${publications.map((item) => `${item.title} — ${item.category}`).join("\n")}`
+                : "Você pode pesquisar as publicações, filtrar por categoria e abrir os documentos disponíveis no Portal da Transparência.";
             return respond(
-                "Você pode pesquisar as publicações, filtrar por categoria e abrir os documentos disponíveis no Portal da Transparência.",
+                details,
                 {
                     href: assistant.dataset.transparencyUrl,
                     label: "Ir direto às publicações",
                 },
+                actions,
             );
         }
 
         if (asksAboutProjects) {
+            const projects = assistantPublicItems
+                ? assistantPublicItems.projects
+                : [];
+            const actions = projects.map((item, index) => ({
+                href: item.url,
+                label: `Abrir iniciativa ${index + 1}`,
+            }));
+            const details = projects.length
+                ? `Projetos e ações publicados:\n${projects.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
+                : "Os projetos, atividades e eventos publicados pela associação ficam na página inicial.";
             return respond(
-                "Os projetos, atividades e eventos publicados pela associação ficam na página inicial.",
+                details,
                 {
                     href: assistant.dataset.projectsUrl,
                     label: "Ir direto a projetos e ações",
                 },
+                actions,
             );
         }
 

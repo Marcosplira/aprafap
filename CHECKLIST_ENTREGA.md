@@ -24,6 +24,9 @@ Este checklist ajuda a validar o portal com a associação antes da publicação
 - [ ] Criar um rascunho e confirmar que ele não aparece publicamente.
 - [ ] Publicar um projeto de teste aprovado, abrir seus detalhes e testar o QR code.
 - [ ] Imprimir as etiquetas e verificar a leitura do QR em um celular.
+- [ ] Cadastrar uma notícia, compartilhar pelo WhatsApp e conferir a página pública.
+- [ ] Cadastrar uma oportunidade com link HTTPS e confirmar ocultação depois do prazo.
+- [ ] Enviar uma foto autorizada e verificar que rascunhos não são servidos publicamente.
 - [ ] Confirmar que contas sem permissão não acessam a gestão.
 - [ ] Confirmar que os documentos publicados baixam e que registros sem arquivo retornam página não encontrada.
 - [ ] Remover ou substituir dados de teste somente após confirmar o ambiente e o registro com o responsável.
@@ -46,3 +49,4 @@ Este checklist ajuda a validar o portal com a associação antes da publicação
 - O repositório inclui configuração de proxy Caddy com HTTPS para VPS, mas isso não significa que uma VPS, domínio ou DNS já estejam contratados ou ativos.
 - Nenhum endereço público deve ser prometido até que o responsável forneça domínio/IP e a implantação seja validada.
 - Dados demonstrativos devem ser substituídos por informações oficiais revisadas pela APRAFAP antes da divulgação.
+- O mapa de comunidades permanece como possibilidade futura; não há dados de localização aprovados para publicação.

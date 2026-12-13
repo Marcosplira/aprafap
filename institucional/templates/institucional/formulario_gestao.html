@@ -70,7 +70,7 @@
                             class="rounded-lg bg-green-800 px-6 py-3 font-bold text-white transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200">
                         Salvar informações
                     </button>
-                    <a href="{% url 'gestao_inicio' %}"
+                    <a href="{{ url_cancelar|default:'/gestao/' }}"
                        class="rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50">
                         Cancelar
                     </a>

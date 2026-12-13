@@ -11,6 +11,9 @@
 - **Downloads públicos:** documentos são entregues por rotas Django que verificam se a publicação está publicada e baixados como anexo.
 - **Projetos:** a central da equipe oferece pesquisa, filtros, paginação e etiquetas QR para projetos publicados. A página pública de detalhes e o QR verificam o estado publicado antes de exibir ou apontar para o registro.
 - **Agenda da gestão:** o painel destaca projetos com início futuro ou data final ainda vigente, usando as datas locais configuradas pelo Django.
+- **Conteúdo institucional:** notícias, oportunidades e fotos da galeria têm cadastros separados, rascunho/publicação, controles de equipe e rotas públicas que não mostram rascunhos. Uploads de imagem aceitam JPG, PNG e WebP até 5 MB; links de oportunidade devem usar HTTPS.
+- **Proteção de imagem:** imagens de notícias e galeria são servidas por rotas Django condicionadas a registros publicados, não por uma rota pública geral de mídia em produção.
+- **Assistente público:** respostas locais usam títulos e resumos de conteúdos públicos carregados da base de dados; não há integração com serviço generativo externo.
 - **Serviços Docker:** aplicação web, banco PostgreSQL e, no perfil de produção, proxy Caddy com HTTPS automático. O PostgreSQL e o Gunicorn não publicam portas diretamente na internet.
 
 O fluxo de contas da equipe exige aprovação. O cadastro público cria uma conta inativa e sem privilégios; um superadministrador autenticado pode aprovar a solicitação. A aprovação concede `is_active` e `is_staff`, nunca `is_superuser`. Solicitações podem ser recusadas e removidas por um superadministrador. O envio de e-mail de confirmação ou de recuperação de senha não está configurado.
@@ -121,4 +124,5 @@ Consulte as instruções do [README](./README.md). Em resumo: `uv sync`, `uv run
 - Não habilite `DJANGO_DEBUG` em produção.
 - Restrinja acessos SSH, portas e permissões da VPS.
 - Revise documentos e dados pessoais antes de publicá-los no Portal da Transparência.
+- Confirme autorização para publicar fotos, e valide prazo e link de origem de cada oportunidade.
 - O cadastro público cria somente solicitações pendentes; valide a identidade e a autorização da pessoa antes de aprovar.

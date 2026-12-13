@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conteúdo público | Gestão APRAFAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'institucional/css/style.css' %}">
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+    <header class="bg-green-900 px-6 py-4 text-white shadow">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+            <a href="{% url 'gestao_inicio' %}" class="text-xl font-bold">Gestão APRAFAP</a>
+            <nav aria-label="Navegação da área de gestão" class="flex flex-wrap gap-4 text-sm font-semibold">
+                <a href="{% url 'gestao_inicio' %}" class="hover:text-yellow-300">Painel</a>
+                <a href="{% url 'home' %}" class="hover:text-yellow-300">Ver site</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10">
+        <div class="mb-8">
+            <a href="{% url 'gestao_inicio' %}" class="text-sm font-semibold text-green-800 hover:underline">
+                ← Voltar ao painel
+            </a>
+            <span class="mt-4 block text-sm font-bold uppercase tracking-wider text-green-700">
+                Comunicação e informação pública
+            </span>
+            <h1 class="mt-1 text-3xl font-bold text-green-950">Notícias, oportunidades e galeria</h1>
+            <p class="mt-2 max-w-3xl text-gray-600">
+                Cadastre somente informações confirmadas. Notícias, oportunidades e fotos aparecem no site apenas quando publicadas.
+            </p>
+        </div>
+
+        {% if messages %}
+        <div class="mb-6 space-y-2" aria-live="polite">
+            {% for message in messages %}
+            <p class="rounded-lg border border-green-200 bg-green-50 p-4 font-medium text-green-900">
+                {{ message }}
+            </p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="mb-8 grid gap-4 sm:grid-cols-3" aria-label="Resumo do conteúdo">
+            <article class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-gray-600">Notícias e comunicados</p>
+                <p class="mt-2 text-3xl font-bold text-green-950">{{ totais.noticias }}</p>
+            </article>
+            <article class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-gray-600">Oportunidades</p>
+                <p class="mt-2 text-3xl font-bold text-green-950">{{ totais.oportunidades }}</p>
+            </article>
+            <article class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-gray-600">Fotos cadastradas</p>
+                <p class="mt-2 text-3xl font-bold text-green-950">{{ totais.fotos }}</p>
+            </article>
+        </section>
+
+        <div class="space-y-8">
+            <section class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm" aria-labelledby="noticias-titulo">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5">
+                    <div>
+                        <h2 id="noticias-titulo" class="text-xl font-bold text-green-950">Notícias e comunicados</h2>
+                        <p class="mt-1 text-sm text-gray-600">Reuniões, eventos, cursos e comunicados oficiais.</p>
+                    </div>
+                    <a href="{% url 'gestao_conteudo_novo' 'noticias' %}"
+                       class="rounded-lg bg-green-800 px-4 py-2.5 font-bold text-white hover:bg-green-700">
+                        Nova notícia
+                    </a>
+                </div>
+                {% if noticias %}
+                <div class="divide-y divide-gray-100">
+                    {% for item in noticias %}
+                    <article class="flex flex-wrap items-center justify-between gap-4 p-5">
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-gray-900">{{ item.titulo }}</h3>
+                            <p class="mt-1 text-sm text-gray-600">{{ item.get_categoria_display }} · {{ item.resumo|truncatewords:18 }}</p>
+                            {% if item.publicado %}
+                            <span class="mt-2 inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">Publicado</span>
+                            {% else %}
+                            <span class="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Rascunho</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            {% if item.publicado %}
+                            <a href="{% url 'noticia_publica' item.pk %}" class="font-semibold text-blue-800 hover:underline">Ver notícia</a>
+                            {% endif %}
+                            <a href="{% url 'gestao_conteudo_editar' 'noticias' item.pk %}" class="font-semibold text-green-800 hover:underline">Editar</a>
+                            <form method="post" action="{% url 'gestao_conteudo_excluir' 'noticias' item.pk %}"
+                                  onsubmit="return confirm('Excluir esta notícia?')">
+                                {% csrf_token %}
+                                <button type="submit" class="font-semibold text-red-700 hover:underline">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="p-5 text-sm text-gray-600">Ainda não há notícias cadastradas.</p>
+                {% endif %}
+                {% if noticias.has_other_pages %}
+                <nav class="flex justify-end gap-3 border-t border-gray-100 p-4" aria-label="Paginação das notícias">
+                    {% if noticias.has_previous %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.previous_page_number }}&oportunidades_page={{ oportunidades.number }}&galeria_page={{ fotos_galeria.number }}#noticias-titulo">Anterior</a>{% endif %}
+                    <span class="text-sm text-gray-600">Página {{ noticias.number }} de {{ noticias.paginator.num_pages }}</span>
+                    {% if noticias.has_next %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.next_page_number }}&oportunidades_page={{ oportunidades.number }}&galeria_page={{ fotos_galeria.number }}#noticias-titulo">Próxima</a>{% endif %}
+                </nav>
+                {% endif %}
+            </section>
+
+            <section class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm" aria-labelledby="oportunidades-titulo">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5">
+                    <div>
+                        <h2 id="oportunidades-titulo" class="text-xl font-bold text-green-950">Oportunidades</h2>
+                        <p class="mt-1 text-sm text-gray-600">Cursos, editais, programas e chamadas públicas.</p>
+                    </div>
+                    <a href="{% url 'gestao_conteudo_novo' 'oportunidades' %}"
+                       class="rounded-lg bg-green-800 px-4 py-2.5 font-bold text-white hover:bg-green-700">
+                        Nova oportunidade
+                    </a>
+                </div>
+                {% if oportunidades %}
+                <div class="divide-y divide-gray-100">
+                    {% for item in oportunidades %}
+                    <article class="flex flex-wrap items-center justify-between gap-4 p-5">
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-gray-900">{{ item.titulo }}</h3>
+                            <p class="mt-1 text-sm text-gray-600">
+                                {{ item.get_categoria_display }} · {{ item.resumo|truncatewords:18 }}
+                                {% if item.prazo %} · Prazo {{ item.prazo|date:"d/m/Y" }}{% endif %}
+                            </p>
+                            {% if item.publicado %}
+                            <span class="mt-2 inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">Publicado</span>
+                            {% else %}
+                            <span class="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Rascunho</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            {% if item.publicado %}
+                            <a href="{% url 'oportunidade_publica' item.pk %}" class="font-semibold text-blue-800 hover:underline">Ver oportunidade</a>
+                            {% endif %}
+                            <a href="{% url 'gestao_conteudo_editar' 'oportunidades' item.pk %}" class="font-semibold text-green-800 hover:underline">Editar</a>
+                            <form method="post" action="{% url 'gestao_conteudo_excluir' 'oportunidades' item.pk %}"
+                                  onsubmit="return confirm('Excluir esta oportunidade?')">
+                                {% csrf_token %}
+                                <button type="submit" class="font-semibold text-red-700 hover:underline">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="p-5 text-sm text-gray-600">Ainda não há oportunidades cadastradas.</p>
+                {% endif %}
+                {% if oportunidades.has_other_pages %}
+                <nav class="flex justify-end gap-3 border-t border-gray-100 p-4" aria-label="Paginação das oportunidades">
+                    {% if oportunidades.has_previous %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.number }}&oportunidades_page={{ oportunidades.previous_page_number }}&galeria_page={{ fotos_galeria.number }}#oportunidades-titulo">Anterior</a>{% endif %}
+                    <span class="text-sm text-gray-600">Página {{ oportunidades.number }} de {{ oportunidades.paginator.num_pages }}</span>
+                    {% if oportunidades.has_next %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.number }}&oportunidades_page={{ oportunidades.next_page_number }}&galeria_page={{ fotos_galeria.number }}#oportunidades-titulo">Próxima</a>{% endif %}
+                </nav>
+                {% endif %}
+            </section>
+
+            <section id="galeria-titulo" class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm" aria-labelledby="galeria-heading">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5">
+                    <div>
+                        <h2 id="galeria-heading" class="text-xl font-bold text-green-950">Galeria de atividades</h2>
+                        <p class="mt-1 text-sm text-gray-600">Publique imagens somente com autorização para divulgação.</p>
+                    </div>
+                    <a href="{% url 'gestao_conteudo_novo' 'galeria' %}"
+                       class="rounded-lg bg-green-800 px-4 py-2.5 font-bold text-white hover:bg-green-700">
+                        Adicionar foto
+                    </a>
+                </div>
+                {% if fotos_galeria %}
+                <div class="divide-y divide-gray-100">
+                    {% for item in fotos_galeria %}
+                    <article class="flex flex-wrap items-center justify-between gap-4 p-5">
+                        <div>
+                            <h3 class="font-bold text-gray-900">{{ item.titulo }}</h3>
+                            <p class="mt-1 text-sm text-gray-600">{{ item.get_categoria_display }} · {{ item.data_registro|date:"d/m/Y" }}</p>
+                            {% if item.publicado %}
+                            <span class="mt-2 inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">Publicado</span>
+                            {% else %}
+                            <span class="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Rascunho</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <a href="{% url 'gestao_conteudo_editar' 'galeria' item.pk %}" class="font-semibold text-green-800 hover:underline">Editar</a>
+                            <form method="post" action="{% url 'gestao_conteudo_excluir' 'galeria' item.pk %}"
+                                  onsubmit="return confirm('Excluir esta foto da galeria?')">
+                                {% csrf_token %}
+                                <button type="submit" class="font-semibold text-red-700 hover:underline">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="p-5 text-sm text-gray-600">Ainda não há fotos. Cadastre imagens autorizadas para divulgação.</p>
+                {% endif %}
+                {% if fotos_galeria.has_other_pages %}
+                <nav class="flex justify-end gap-3 border-t border-gray-100 p-4" aria-label="Paginação da galeria">
+                    {% if fotos_galeria.has_previous %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.number }}&oportunidades_page={{ oportunidades.number }}&galeria_page={{ fotos_galeria.previous_page_number }}#galeria-titulo">Anterior</a>{% endif %}
+                    <span class="text-sm text-gray-600">Página {{ fotos_galeria.number }} de {{ fotos_galeria.paginator.num_pages }}</span>
+                    {% if fotos_galeria.has_next %}<a class="font-semibold text-green-800 hover:underline" href="?noticias_page={{ noticias.number }}&oportunidades_page={{ oportunidades.number }}&galeria_page={{ fotos_galeria.next_page_number }}#galeria-titulo">Próxima</a>{% endif %}
+                </nav>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

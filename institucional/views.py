@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -20,11 +20,40 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
+    FotoGaleriaForm,
+    NoticiaForm,
+    OportunidadeForm,
     ProjetoAcaoForm,
     PublicacaoTransparenciaForm,
     SolicitacaoAcessoForm,
 )
-from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
+from .models import (
+    FotoGaleria,
+    Noticia,
+    Oportunidade,
+    ProjetoAcao,
+    PublicacaoTransparencia,
+    SolicitacaoAcesso,
+)
+
+
+CONTEUDOS_GESTAO = {
+    'noticias': {
+        'form': NoticiaForm,
+        'model': Noticia,
+        'titulo': 'Notícia ou comunicado',
+    },
+    'oportunidades': {
+        'form': OportunidadeForm,
+        'model': Oportunidade,
+        'titulo': 'Oportunidade para agricultores',
+    },
+    'galeria': {
+        'form': FotoGaleriaForm,
+        'model': FotoGaleria,
+        'titulo': 'Foto da galeria',
+    },
+}
 
 
 def staff_required(view_func):
@@ -48,23 +77,144 @@ def superuser_required(view_func):
 
 
 def home(request):
+    hoje = timezone.localdate()
     ultimas_publicacoes = PublicacaoTransparencia.objects.filter(
         publicado=True
     ).order_by('-id')[:3]
     projetos_acoes = ProjetoAcao.objects.filter(publicado=True)[:6]
+    noticias = Noticia.objects.filter(publicado=True)[:3]
+    oportunidades = (
+        Oportunidade.objects.filter(publicado=True)
+        .filter(Q(prazo__isnull=True) | Q(prazo__gte=hoje))
+        .order_by(F('prazo').asc(nulls_last=True), '-publicado_em')[:4]
+    )
+    fotos_galeria = FotoGaleria.objects.filter(publicado=True)[:6]
+    assistant_public_items = {
+        'news': [
+            {
+                'title': item.titulo,
+                'summary': item.resumo,
+                'url': reverse('noticia_publica', args=[item.pk]),
+            }
+            for item in noticias
+        ],
+        'opportunities': [
+            {
+                'title': item.titulo,
+                'summary': item.resumo,
+                'url': reverse('oportunidade_publica', args=[item.pk]),
+                'deadline': item.prazo.strftime('%d/%m/%Y') if item.prazo else '',
+            }
+            for item in oportunidades
+        ],
+        'projects': [
+            {
+                'title': item.titulo,
+                'summary': item.resumo,
+                'url': reverse('projeto_publico', args=[item.pk]),
+            }
+            for item in projetos_acoes
+        ],
+        'publications': [
+            {
+                'title': item.titulo,
+                'category': item.get_categoria_display(),
+                'url': reverse('transparencia'),
+            }
+            for item in ultimas_publicacoes
+        ],
+        'gallery': [
+            {
+                'title': item.titulo,
+                'url': reverse('home') + '#galeria',
+            }
+            for item in fotos_galeria
+        ],
+        'galleryCount': FotoGaleria.objects.filter(publicado=True).count(),
+    }
 
     return render(
         request,
         'institucional/home.html',
-    {
-        'ultimas_publicacoes': ultimas_publicacoes,
-        'projetos_acoes': projetos_acoes,
-    }
+        {
+            'ultimas_publicacoes': ultimas_publicacoes,
+            'projetos_acoes': projetos_acoes,
+            'noticias': noticias,
+            'oportunidades': oportunidades,
+            'fotos_galeria': fotos_galeria,
+            'hoje': hoje,
+            'indicadores_publicos': {
+                'projetos': ProjetoAcao.objects.filter(
+                    publicado=True,
+                    tipo='projeto',
+                ).count(),
+                'atividades': ProjetoAcao.objects.filter(
+                    publicado=True,
+                    tipo__in=('atividade', 'evento'),
+                ).count(),
+                'publicacoes': PublicacaoTransparencia.objects.filter(
+                    publicado=True,
+                ).count(),
+                'noticias': Noticia.objects.filter(publicado=True).count(),
+            },
+            'assistant_public_items': assistant_public_items,
+        },
     )
 
 
 def documentacao(request):
     return render(request, 'institucional/documentacao.html')
+
+
+@require_GET
+def noticia_publica(request, pk):
+    noticia = get_object_or_404(Noticia, pk=pk, publicado=True)
+    return render(
+        request,
+        'institucional/noticia_publica.html',
+        {
+            'noticia': noticia,
+            'whatsapp_text': (
+                f'{noticia.titulo} — {request.build_absolute_uri()}'
+            ),
+        },
+    )
+
+
+@require_GET
+def oportunidade_publica(request, pk):
+    oportunidade = get_object_or_404(
+        Oportunidade,
+        pk=pk,
+        publicado=True,
+    )
+    return render(
+        request,
+        'institucional/oportunidade_publica.html',
+        {'oportunidade': oportunidade},
+    )
+
+
+@require_GET
+def imagem_noticia(request, pk):
+    noticia = get_object_or_404(Noticia, pk=pk, publicado=True)
+    return _resposta_imagem_publica(noticia.imagem)
+
+
+@require_GET
+def imagem_galeria(request, pk):
+    foto = get_object_or_404(FotoGaleria, pk=pk, publicado=True)
+    return _resposta_imagem_publica(foto.imagem)
+
+
+def _resposta_imagem_publica(imagem):
+    if not imagem:
+        raise Http404
+
+    resposta = FileResponse(imagem.open('rb'))
+    resposta['X-Content-Type-Options'] = 'nosniff'
+    resposta['Cache-Control'] = 'no-store'
+    return resposta
 
 
 @require_GET
@@ -352,6 +502,103 @@ def gestao_inicio(request):
                 'categorias_gradiente': categorias_gradiente,
                 'tipos_projetos': tipos_projetos,
             },
+        },
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_conteudos(request):
+    paginas = {
+        'noticias': Paginator(Noticia.objects.all(), 8).get_page(
+            request.GET.get('noticias_page')
+        ),
+        'oportunidades': Paginator(Oportunidade.objects.all(), 8).get_page(
+            request.GET.get('oportunidades_page')
+        ),
+        'fotos_galeria': Paginator(FotoGaleria.objects.all(), 8).get_page(
+            request.GET.get('galeria_page')
+        ),
+    }
+    return render(
+        request,
+        'institucional/gestao_conteudos.html',
+        {
+            **paginas,
+            'totais': {
+                'noticias': Noticia.objects.count(),
+                'oportunidades': Oportunidade.objects.count(),
+                'fotos': FotoGaleria.objects.count(),
+            },
+        },
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_conteudo_novo(request, tipo):
+    conteudo = _configurar_tipo_conteudo(tipo)
+    return _salvar_conteudo_gestao(request, tipo, conteudo)
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_conteudo_editar(request, tipo, pk):
+    conteudo = _configurar_tipo_conteudo(tipo)
+    registro = get_object_or_404(conteudo['model'], pk=pk)
+    return _salvar_conteudo_gestao(
+        request,
+        tipo,
+        conteudo,
+        instance=registro,
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+@require_POST
+def gestao_conteudo_excluir(request, tipo, pk):
+    conteudo = _configurar_tipo_conteudo(tipo)
+    registro = get_object_or_404(conteudo['model'], pk=pk)
+    titulo = registro.titulo
+    registro.delete()
+    messages.success(request, f'“{titulo}” foi excluído.')
+    return redirect('gestao_conteudos')
+
+
+def _configurar_tipo_conteudo(tipo):
+    conteudo = CONTEUDOS_GESTAO.get(tipo)
+    if conteudo is None:
+        raise Http404
+    return conteudo
+
+
+def _salvar_conteudo_gestao(request, tipo, conteudo, instance=None):
+    form = conteudo['form'](
+        request.POST if request.method == 'POST' else None,
+        request.FILES if request.method == 'POST' else None,
+        instance=instance,
+    )
+    if request.method == 'POST' and form.is_valid():
+        registro = form.save()
+        messages.success(
+            request,
+            f'“{registro.titulo}” foi salvo com sucesso.',
+        )
+        return redirect('gestao_conteudos')
+
+    titulo = (
+        f'Editar {conteudo["titulo"].lower()}'
+        if instance
+        else f'Cadastrar {conteudo["titulo"].lower()}'
+    )
+    return render(
+        request,
+        'institucional/formulario_gestao.html',
+        {
+            'form': form,
+            'titulo': titulo,
+            'url_cancelar': reverse('gestao_conteudos'),
         },
     )
 

@@ -3,7 +3,14 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 
-from .models import ProjetoAcao, PublicacaoTransparencia, SolicitacaoAcesso
+from .models import (
+    FotoGaleria,
+    Noticia,
+    Oportunidade,
+    ProjetoAcao,
+    PublicacaoTransparencia,
+    SolicitacaoAcesso,
+)
 
 
 class AreaRestritaModelForm(forms.ModelForm):
@@ -63,6 +70,82 @@ class ProjetoAcaoForm(AreaRestritaModelForm):
             'descricao': forms.Textarea(attrs={'rows': 4}),
             'data_inicio': forms.DateInput(attrs={'type': 'date'}),
             'data_fim': forms.DateInput(attrs={'type': 'date'}),
+        }
+
+
+class NoticiaForm(AreaRestritaModelForm):
+    class Meta:
+        model = Noticia
+        fields = (
+            'titulo',
+            'categoria',
+            'resumo',
+            'conteudo',
+            'imagem',
+            'publicado',
+        )
+        widgets = {
+            'resumo': forms.Textarea(attrs={
+                'rows': 2,
+                'placeholder': 'Apresentação curta da notícia',
+            }),
+            'conteudo': forms.Textarea(attrs={'rows': 7}),
+        }
+        help_texts = {
+            'imagem': (
+                'JPG, PNG ou WebP, até 5 MB. Use somente imagens autorizadas '
+                'para divulgação.'
+            ),
+        }
+
+
+class OportunidadeForm(AreaRestritaModelForm):
+    class Meta:
+        model = Oportunidade
+        fields = (
+            'titulo',
+            'categoria',
+            'resumo',
+            'descricao',
+            'prazo',
+            'link_inscricao',
+            'publicado',
+        )
+        widgets = {
+            'resumo': forms.Textarea(attrs={'rows': 2}),
+            'descricao': forms.Textarea(attrs={'rows': 6}),
+            'prazo': forms.DateInput(attrs={'type': 'date'}),
+            'link_inscricao': forms.URLInput(attrs={
+                'placeholder': 'https://...',
+            }),
+        }
+        help_texts = {
+            'link_inscricao': (
+                'Informe o endereço oficial da oportunidade usando HTTPS.'
+            ),
+        }
+
+
+class FotoGaleriaForm(AreaRestritaModelForm):
+    class Meta:
+        model = FotoGaleria
+        fields = (
+            'titulo',
+            'categoria',
+            'legenda',
+            'imagem',
+            'data_registro',
+            'publicado',
+        )
+        widgets = {
+            'legenda': forms.Textarea(attrs={'rows': 3}),
+            'data_registro': forms.DateInput(attrs={'type': 'date'}),
+        }
+        help_texts = {
+            'imagem': (
+                'JPG, PNG ou WebP, até 5 MB. Confirme autorização para '
+                'divulgação das pessoas retratadas.'
+            ),
         }
 
 
