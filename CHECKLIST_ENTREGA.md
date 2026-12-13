@@ -5,6 +5,7 @@ Este checklist ajuda a validar o portal com a associação antes da publicação
 ## Materiais para apresentar
 
 - [ ] Abrir `APRESENTACAO_CLIENTE.html` no navegador.
+- [ ] Abrir os slides pelo botão **Ver slides de apresentação** na página inicial.
 - [ ] Usar as setas do teclado ou os botões para navegar pelos slides.
 - [ ] Para criar uma cópia em PDF, escolher **Imprimir / PDF** e salvar em formato paisagem.
 - [ ] Explicar que exemplos demonstrativos não são dados oficiais.

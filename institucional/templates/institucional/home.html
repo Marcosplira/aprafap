@@ -93,6 +93,12 @@
                                   focus:ring-4 focus:ring-white/40">
                             Consulte a transparência
                         </a>
+                        <a href="{% url 'apresentacao_cliente' %}" class="inline-flex border border-green-200/60
+                                  text-white font-bold px-6 py-3
+                                  rounded-lg hover:bg-white/10 focus:outline-none
+                                  focus:ring-4 focus:ring-white/40">
+                            Ver slides de apresentação
+                        </a>
                     </div>
                 </div>
 
@@ -225,6 +231,10 @@
                     <a href="{% url 'documentacao' %}"
                        class="inline-flex rounded-lg bg-green-800 px-5 py-3 font-bold text-white transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200">
                         Ler a documentação do projeto
+                    </a>
+                    <a href="{% url 'apresentacao_cliente' %}"
+                       class="inline-flex rounded-lg border border-green-800 px-5 py-3 font-bold text-green-900 transition hover:bg-green-50 focus:outline-none focus:ring-4 focus:ring-green-200">
+                        Abrir slides da apresentação
                     </a>
                 </div>
             </div>

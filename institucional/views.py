@@ -167,6 +167,15 @@ def documentacao(request):
 
 
 @require_GET
+def apresentacao_cliente(request):
+    arquivo = settings.BASE_DIR / 'APRESENTACAO_CLIENTE.html'
+    return FileResponse(
+        arquivo.open('rb'),
+        content_type='text/html; charset=utf-8',
+    )
+
+
+@require_GET
 def noticia_publica(request, pk):
     noticia = get_object_or_404(Noticia, pk=pk, publicado=True)
     return render(

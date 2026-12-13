@@ -6,6 +6,11 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('documentacao/', views.documentacao, name='documentacao'),
+    path(
+        'apresentacao/',
+        views.apresentacao_cliente,
+        name='apresentacao_cliente',
+    ),
     path('qrcode/', views.site_qrcode, name='site_qrcode'),
     path('noticias/<int:pk>/', views.noticia_publica, name='noticia_publica'),
     path(

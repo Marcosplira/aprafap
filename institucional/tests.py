@@ -197,11 +197,22 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'qrcode/')
         self.assertContains(response, 'Exportar publicações')
         self.assertContains(response, 'Exportar projetos e ações')
+        self.assertContains(response, reverse('apresentacao_cliente'))
+        self.assertContains(response, 'Ver slides de apresentação')
         self.assertContains(response, '/documentacao/')
         self.assertContains(
             response,
             'data-transparency-url="/transparencia/#publicacoes"',
         )
+
+    def test_client_presentation_is_available_from_its_public_route(self):
+        response = self.client.get(reverse('apresentacao_cliente'))
+        content = b''.join(response.streaming_content)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/html; charset=utf-8')
+        self.assertIn(b'Apresenta\xc3\xa7\xc3\xa3o do Portal APRAFAP', content)
+        self.assertIn(b'aria-label="1 de 8"', content)
 
     @patch(
         'institucional.views.timezone.localdate',
