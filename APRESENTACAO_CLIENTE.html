@@ -451,7 +451,7 @@
 
         @media print {
             @page {
-                size: landscape;
+                size: A4 landscape;
                 margin: 0;
             }
 
@@ -470,15 +470,105 @@
             .slide,
             .slide.active {
                 display: flex !important;
-                width: 100vw;
+                flex-direction: column;
+                justify-content: center;
+                width: 100%;
                 height: 100vh;
                 min-height: 0;
+                padding: 10mm 14mm;
+                overflow: hidden;
                 border: 0;
                 border-radius: 0;
                 box-shadow: none;
                 page-break-after: always;
                 break-after: page;
                 animation: none;
+            }
+
+            h1 {
+                font-size: 38pt;
+            }
+
+            h2 {
+                margin-bottom: 10pt;
+                font-size: 25pt;
+            }
+
+            h3 {
+                margin-bottom: 5pt;
+                font-size: 11pt;
+            }
+
+            .eyebrow {
+                margin-bottom: 8pt;
+                font-size: 8pt;
+            }
+
+            .lead {
+                max-width: none;
+                font-size: 12pt;
+                line-height: 1.4;
+            }
+
+            .brand {
+                margin-bottom: 22pt;
+            }
+
+            .grid {
+                gap: 9pt;
+                margin-top: 14pt;
+            }
+
+            .card {
+                min-height: 0;
+                padding: 12pt;
+            }
+
+            .card p,
+            .card li {
+                font-size: 9pt;
+                line-height: 1.35;
+            }
+
+            .icon {
+                width: 30pt;
+                height: 30pt;
+                margin-bottom: 8pt;
+                font-size: 12pt;
+            }
+
+            .steps {
+                gap: 8pt;
+                margin-top: 18pt;
+            }
+
+            .step {
+                padding: 12pt 10pt;
+            }
+
+            .step p,
+            .note {
+                font-size: 9pt;
+            }
+
+            .note {
+                margin-top: 12pt;
+                padding: 10pt 12pt;
+            }
+
+            .checklist {
+                gap: 8pt;
+                margin-top: 14pt;
+            }
+
+            .checklist li {
+                font-size: 11pt;
+            }
+
+            .slide-footer {
+                right: 14mm;
+                bottom: 7mm;
+                left: 14mm;
             }
 
             .toolbar,
