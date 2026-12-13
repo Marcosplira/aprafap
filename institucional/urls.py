@@ -38,6 +38,11 @@ urlpatterns = [
         name='gestao_solicitacoes_acesso',
     ),
     path(
+        'gestao/publicacoes/',
+        views.gestao_publicacoes,
+        name='gestao_publicacoes',
+    ),
+    path(
         'gestao/publicacoes/nova/',
         views.gestao_publicacao_nova,
         name='gestao_publicacao_nova',

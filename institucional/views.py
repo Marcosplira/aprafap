@@ -13,7 +13,7 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import Coalesce
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -413,6 +413,57 @@ def gestao_projetos_etiquetas(request):
         request,
         'institucional/gestao_projetos_etiquetas.html',
         {'projetos': ProjetoAcao.objects.filter(publicado=True)},
+    )
+
+
+@login_required(login_url='gestao_login')
+@staff_required
+def gestao_publicacoes(request):
+    busca = request.GET.get('q', '').strip()
+    status = request.GET.get('status', 'todos')
+    categoria = request.GET.get('categoria', 'todas')
+
+    publicacoes = PublicacaoTransparencia.objects.all()
+    if status == 'publicadas':
+        publicacoes = publicacoes.filter(publicado=True)
+    elif status == 'rascunhos':
+        publicacoes = publicacoes.filter(publicado=False)
+    else:
+        status = 'todos'
+
+    categorias_validas = {
+        valor for valor, _nome in PublicacaoTransparencia.CATEGORIAS
+    }
+    if categoria not in categorias_validas:
+        categoria = 'todas'
+    else:
+        publicacoes = publicacoes.filter(categoria=categoria)
+
+    if busca:
+        publicacoes = publicacoes.filter(
+            Q(titulo__icontains=busca)
+            | Q(descricao__icontains=busca)
+            | Q(orgao_responsavel__icontains=busca)
+        )
+
+    totais = PublicacaoTransparencia.objects.aggregate(
+        total=Count('pk'),
+        publicadas=Count('pk', filter=Q(publicado=True)),
+        rascunhos=Count('pk', filter=Q(publicado=False)),
+    )
+    pagina = Paginator(publicacoes, 25).get_page(request.GET.get('page'))
+
+    return render(
+        request,
+        'institucional/gestao_publicacoes.html',
+        {
+            'publicacoes': pagina,
+            'busca': busca,
+            'status_selecionado': status,
+            'categoria_selecionada': categoria,
+            'categorias': PublicacaoTransparencia.CATEGORIAS,
+            'totais': totais,
+        },
     )
 
 

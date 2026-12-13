@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Apresentação do Portal Institucional e da Transparência da APRAFAP.">
+    <title>APRAFAP | Apresentação do projeto</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --green: #14532d;
+            --green-dark: #052e1b;
+            --green-bright: #22c55e;
+            --ink: #12251a;
+            --muted: #627268;
+            --paper: #f5f8f4;
+            --line: #dce7dc;
+            --gold: #f4c95d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: #e8eee8;
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .stage {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            padding: 28px 28px 90px;
+        }
+
+        .slide {
+            position: relative;
+            display: none;
+            width: min(1120px, 100%);
+            min-height: min(630px, calc(100vh - 130px));
+            overflow: hidden;
+            padding: clamp(32px, 6vw, 76px);
+            border: 1px solid rgba(20, 83, 45, .08);
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 24px 80px rgba(13, 46, 27, .14);
+            animation: arrive .28s ease-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.cover,
+        .slide.closing {
+            background:
+                radial-gradient(circle at 85% 20%, rgba(34, 197, 94, .22), transparent 30%),
+                linear-gradient(135deg, #052e1b, #14532d 68%, #166534);
+            color: white;
+        }
+
+        .slide.cover::after,
+        .slide.closing::after {
+            position: absolute;
+            right: -120px;
+            bottom: -240px;
+            width: 520px;
+            height: 520px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 50%;
+            box-shadow: 0 0 0 50px rgba(255, 255, 255, .035), 0 0 0 100px rgba(255, 255, 255, .025);
+            content: "";
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 16px;
+            color: #438557;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .cover .eyebrow,
+        .closing .eyebrow {
+            color: var(--gold);
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 820px;
+            margin-bottom: 20px;
+            font-size: clamp(2.5rem, 6.3vw, 5rem);
+            line-height: 1.02;
+            letter-spacing: -.045em;
+        }
+
+        h2 {
+            max-width: 850px;
+            margin-bottom: 18px;
+            font-size: clamp(2rem, 4vw, 3.25rem);
+            line-height: 1.08;
+            letter-spacing: -.035em;
+        }
+
+        h3 {
+            margin-bottom: 9px;
+            font-size: 1.12rem;
+        }
+
+        .lead {
+            max-width: 760px;
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: clamp(1.05rem, 2vw, 1.35rem);
+            line-height: 1.6;
+        }
+
+        .cover .lead,
+        .closing .lead {
+            color: #d5e8d8;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 64px;
+            font-size: .9rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .42);
+            border-radius: 15px 15px 15px 4px;
+            color: var(--gold);
+            font-size: 1.35rem;
+        }
+
+        .location {
+            margin-top: 30px;
+            color: #d5e8d8;
+            font-size: .95rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 30px;
+        }
+
+        .grid.two {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card {
+            min-height: 155px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            background: linear-gradient(145deg, #fff, #f8fbf7);
+        }
+
+        .card p,
+        .card li {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: .96rem;
+            line-height: 1.5;
+        }
+
+        .icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 18px;
+            place-items: center;
+            border-radius: 13px;
+            background: #e8f5e9;
+            color: var(--green);
+            font-size: 1.25rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 34px;
+        }
+
+        .step {
+            position: relative;
+            padding: 21px 17px;
+            border-top: 3px solid #61a36c;
+            border-radius: 0 0 14px 14px;
+            background: #f6faf5;
+        }
+
+        .step-number {
+            display: block;
+            margin-bottom: 18px;
+            color: #438557;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
+        .step p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: .9rem;
+            line-height: 1.45;
+        }
+
+        .note {
+            margin-top: 24px;
+            padding: 16px 18px;
+            border-left: 4px solid #d5a522;
+            border-radius: 0 12px 12px 0;
+            background: #fff8df;
+            color: #655019;
+            font-size: .92rem;
+            line-height: 1.5;
+        }
+
+        .checklist {
+            display: grid;
+            gap: 13px;
+            margin: 24px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #34473a;
+            font-size: 1.02rem;
+            line-height: 1.45;
+        }
+
+        .check {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            flex: 0 0 25px;
+            place-items: center;
+            border-radius: 50%;
+            background: #e2f2e3;
+            color: #176332;
+            font-size: .85rem;
+            font-weight: 900;
+        }
+
+        .pending .check {
+            background: #fff0c2;
+            color: #775c12;
+        }
+
+        .slide-footer {
+            position: absolute;
+            right: 34px;
+            bottom: 23px;
+            left: 34px;
+            display: flex;
+            justify-content: space-between;
+            color: #839087;
+            font-size: .75rem;
+        }
+
+        .cover .slide-footer,
+        .closing .slide-footer {
+            color: #c1d5c5;
+        }
+
+        .toolbar {
+            position: fixed;
+            z-index: 5;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 15px 18px;
+            background: rgba(5, 46, 27, .96);
+            color: white;
+        }
+
+        .toolbar button {
+            min-width: 94px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, .26);
+            border-radius: 10px;
+            background: transparent;
+            color: white;
+            font: inherit;
+            font-size: .88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .toolbar button:hover,
+        .toolbar button:focus-visible {
+            background: rgba(255, 255, 255, .14);
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .toolbar .primary {
+            border-color: var(--gold);
+            background: var(--gold);
+            color: var(--green-dark);
+        }
+
+        #counter {
+            min-width: 75px;
+            color: #e1ece3;
+            text-align: center;
+            font-size: .88rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress {
+            position: fixed;
+            z-index: 6;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            background: var(--gold);
+            transition: width .2s ease;
+        }
+
+        @keyframes arrive {
+            from { opacity: .6; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 760px) {
+            .stage {
+                padding: 14px 14px 84px;
+            }
+
+            .slide {
+                min-height: calc(100vh - 112px);
+                padding: 30px 24px 60px;
+                border-radius: 18px;
+            }
+
+            .brand {
+                margin-bottom: 42px;
+            }
+
+            .grid,
+            .grid.two {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 20px;
+            }
+
+            .card {
+                min-height: auto;
+                padding: 17px;
+            }
+
+            .icon {
+                margin-bottom: 12px;
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+                margin-top: 22px;
+            }
+
+            .step {
+                padding: 15px 13px;
+            }
+
+            .toolbar {
+                gap: 7px;
+                padding: 11px 8px;
+            }
+
+            .toolbar button {
+                min-width: 68px;
+                padding: 9px 10px;
+                font-size: .78rem;
+            }
+
+            #counter {
+                min-width: 48px;
+                font-size: .78rem;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .stage {
+                padding-top: 12px;
+                padding-bottom: 82px;
+            }
+
+            .slide {
+                overflow-y: auto;
+            }
+
+            .slide.active {
+                justify-content: flex-start;
+            }
+
+            .brand {
+                margin-bottom: 24px;
+            }
+
+            .slide-footer {
+                position: static;
+                margin-top: auto;
+                padding-top: 24px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0;
+            }
+
+            body {
+                background: white;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .stage {
+                display: block;
+                min-height: 0;
+                padding: 0;
+            }
+
+            .slide,
+            .slide.active {
+                display: flex !important;
+                width: 100vw;
+                height: 100vh;
+                min-height: 0;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none;
+                page-break-after: always;
+                break-after: page;
+                animation: none;
+            }
+
+            .toolbar,
+            .progress {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <main class="stage" aria-label="Apresentação do Portal APRAFAP">
+        <section class="slide cover active" aria-roledescription="slide" aria-label="1 de 8">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> APRAFAP · PICUÍ, PB</div>
+            <p class="eyebrow">Portal institucional e transparência</p>
+            <h1>Informação pública.<br>Gestão mais organizada.</h1>
+            <p class="lead">
+                Uma experiência digital para apresentar a associação, divulgar iniciativas
+                e facilitar o acesso às informações publicadas.
+            </p>
+            <p class="location">Apresentação do projeto · Dezembro de 2026</p>
+            <div class="slide-footer"><span>APRAFAP · Agricultura familiar</span><span>Apresentação ao cliente</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="2 de 8">
+            <p class="eyebrow">01 · Propósito</p>
+            <h2>Um portal pensado para aproximar a associação das pessoas.</h2>
+            <p class="lead">
+                O site reúne conteúdo institucional, projetos e ações, e informações
+                de transparência em uma navegação simples, responsiva e centralizada.
+            </p>
+            <div class="grid">
+                <article class="card"><span class="icon" aria-hidden="true">⌂</span><h3>Presença institucional</h3><p>Apresentação da APRAFAP e de sua atuação em Picuí, Paraíba.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">↗</span><h3>Acesso facilitado</h3><p>Informações organizadas para consulta em computador ou celular.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">✓</span><h3>Publicação controlada</h3><p>A equipe revisa os registros e decide quando torná-los públicos.</p></article>
+            </div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>02 / 08</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="3 de 8">
+            <p class="eyebrow">02 · Experiência pública</p>
+            <h2>O visitante encontra o que precisa sem depender da equipe.</h2>
+            <p class="lead">Navegação direta entre as áreas principais, busca e acesso a documentos publicados.</p>
+            <div class="grid two">
+                <article class="card"><span class="icon" aria-hidden="true">🌱</span><h3>Projetos e ações</h3><p>Iniciativas publicadas pela associação, com páginas individuais para apresentar resumo, descrição e período.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">⌕</span><h3>Pesquisa e filtros</h3><p>Consulta de publicações por palavra-chave e categoria no Portal da Transparência.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">▤</span><h3>Documentos e dados</h3><p>Download de documentos autorizados e exportação dos registros públicos em CSV.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">✦</span><h3>Assistente digital</h3><p>Respostas locais para dúvidas frequentes e atalhos de navegação; não é IA generativa.</p></article>
+            </div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>03 / 08</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="4 de 8">
+            <p class="eyebrow">03 · Transparência</p>
+            <h2>Informações organizadas para consulta e acompanhamento.</h2>
+            <div class="grid">
+                <article class="card"><span class="icon" aria-hidden="true">▥</span><h3>Indicadores</h3><p>Resumo de publicações, documentos e valores informados em registros publicados.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">☷</span><h3>Categorias claras</h3><p>Recursos financeiros, máquinas, implementos, equipamentos e prestação de contas.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">⇩</span><h3>Exportação CSV</h3><p>Baixe os resultados publicados e abra-os em uma planilha para análise.</p></article>
+            </div>
+            <div class="note">
+                Os valores exibidos são os informados nos registros e não representam saldo bancário
+                nem validação automática da veracidade dos dados.
+            </div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>04 / 08</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="5 de 8">
+            <p class="eyebrow">04 · Gestão da equipe</p>
+            <h2>Uma área restrita para manter o conteúdo atualizado.</h2>
+            <div class="grid two">
+                <article class="card"><span class="icon" aria-hidden="true">▦</span><h3>Painel de resumo</h3><p>Indicadores, gráficos, resumo local e agenda para iniciativas com datas futuras ou período ativo.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">⌕</span><h3>Centrais de gestão</h3><p>Busca, filtros e paginação para localizar publicações e projetos/ações.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">✎</span><h3>Ações por registro</h3><p>Visualizar, editar e excluir com confirmação; exclusões são enviadas por formulário protegido.</p></article>
+                <article class="card"><span class="icon" aria-hidden="true">♙</span><h3>Acesso aprovado</h3><p>Solicitações de conta ficam pendentes até a revisão de um superadministrador.</p></article>
+            </div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>05 / 08</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="6 de 8">
+            <p class="eyebrow">05 · Divulgação móvel</p>
+            <h2>QR codes levam o público direto às iniciativas.</h2>
+            <p class="lead">
+                A equipe pode gerar uma folha de etiquetas para imprimir ou salvar em PDF.
+                Cada código abre a página pública do projeto ou ação correspondente.
+            </p>
+            <div class="steps">
+                <article class="step"><span class="step-number">PASSO 01</span><h3>Cadastre</h3><p>Informe nome, resumo, descrição e período.</p></article>
+                <article class="step"><span class="step-number">PASSO 02</span><h3>Revise</h3><p>Confira os dados antes de publicar.</p></article>
+                <article class="step"><span class="step-number">PASSO 03</span><h3>Gere</h3><p>Abra a central e imprima QR codes publicados.</p></article>
+                <article class="step"><span class="step-number">PASSO 04</span><h3>Compartilhe</h3><p>Use a etiqueta em materiais e eventos.</p></article>
+            </div>
+            <div class="note">Rascunhos não são exibidos ao público e não recebem etiqueta QR pública.</div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>06 / 08</span></div>
+        </section>
+
+        <section class="slide" aria-roledescription="slide" aria-label="7 de 8">
+            <p class="eyebrow">06 · Tecnologia e operação</p>
+            <h2>Uma base pronta para operar com configuração de produção.</h2>
+            <div class="grid two">
+                <article class="card"><h3>Aplicação</h3><p>Django e Python, formulários com validação, testes automatizados e autenticação por perfil.</p></article>
+                <article class="card"><h3>Dados e arquivos</h3><p>SQLite para desenvolvimento; PostgreSQL e volume persistente previstos para produção.</p></article>
+                <article class="card"><h3>Publicação</h3><p>Docker Compose, Gunicorn, arquivos estáticos e perfil Caddy para HTTPS em VPS.</p></article>
+                <article class="card"><h3>Documentação</h3><p>Guia do usuário e instruções técnicas para configuração, publicação e operação.</p></article>
+            </div>
+            <div class="note">
+                A implantação pública depende de domínio, VPS, DNS, segredos e acesso do responsável.
+                As verificações automatizadas locais passaram; isso não substitui a homologação nem confirma publicação na internet.
+            </div>
+            <div class="slide-footer"><span>APRAFAP · Portal institucional</span><span>07 / 08</span></div>
+        </section>
+
+        <section class="slide closing" aria-roledescription="slide" aria-label="8 de 8">
+            <p class="eyebrow">Próximos passos para entrega</p>
+            <h2>Validar os dados. Configurar o ambiente. Publicar com o responsável.</h2>
+            <ul class="checklist">
+                <li class="pending"><span class="check">!</span><span>Revisar textos, marca e contatos oficiais com a APRAFAP.</span></li>
+                <li class="pending"><span class="check">!</span><span>Homologar cadastros, filtros, exportações, permissões e QR codes com a equipe.</span></li>
+                <li class="pending"><span class="check">!</span><span>Definir domínio e VPS reais; configurar DNS, HTTPS e credenciais seguras.</span></li>
+                <li class="pending"><span class="check">!</span><span>Carregar somente informações e documentos aprovados pela associação.</span></li>
+            </ul>
+            <p class="lead" style="margin-top: 30px;">APRAFAP · Agricultura familiar de Picuí, Paraíba</p>
+            <div class="slide-footer"><span>Obrigado</span><span>08 / 08</span></div>
+        </section>
+    </main>
+
+    <nav class="toolbar" aria-label="Controles da apresentação">
+        <button type="button" id="previous" aria-label="Slide anterior">← Anterior</button>
+        <span id="counter" aria-live="polite">1 / 8</span>
+        <button type="button" id="next" aria-label="Próximo slide">Próximo →</button>
+        <button type="button" class="primary" id="print">Imprimir / PDF</button>
+    </nav>
+
+    <script>
+        (function () {
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            const counter = document.getElementById('counter');
+            const progress = document.getElementById('progress');
+            let current = 0;
+
+            function showSlide(index) {
+                current = Math.max(0, Math.min(index, slides.length - 1));
+                slides.forEach(function (slide, position) {
+                    slide.classList.toggle('active', position === current);
+                    slide.setAttribute('aria-hidden', position === current ? 'false' : 'true');
+                });
+                counter.textContent = (current + 1) + ' / ' + slides.length;
+                progress.style.width = ((current + 1) / slides.length * 100) + '%';
+                history.replaceState(null, '', '#slide-' + (current + 1));
+            }
+
+            document.getElementById('previous').addEventListener('click', function () {
+                showSlide(current - 1);
+            });
+            document.getElementById('next').addEventListener('click', function () {
+                showSlide(current + 1);
+            });
+            document.getElementById('print').addEventListener('click', function () {
+                window.print();
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+                    event.preventDefault();
+                    showSlide(current + 1);
+                } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+                    event.preventDefault();
+                    showSlide(current - 1);
+                } else if (event.key === 'Home') {
+                    showSlide(0);
+                } else if (event.key === 'End') {
+                    showSlide(slides.length - 1);
+                }
+            });
+
+            const requestedSlide = Number(window.location.hash.replace('#slide-', ''));
+            if (Number.isInteger(requestedSlide) && requestedSlide > 0) {
+                showSlide(requestedSlide - 1);
+            } else {
+                showSlide(0);
+            }
+        }());
+    </script>
+</body>
+</html>

@@ -37,6 +37,8 @@ O portal busca contribuir para a transparência, organização documental e aces
 - Documentação pública no site: `/documentacao/`, com explicação das áreas, dados, publicação, permissões e tecnologia.
 - [Guia do usuário](./GUIA_DO_USUARIO.md): navegação pública, solicitação de acesso e publicação de conteúdo.
 - [Documentação técnica e deploy em VPS](./DOCUMENTACAO_TECNICA_E_DEPLOY_VPS.md): Docker, configuração de produção, persistência e operação.
+- [Apresentação ao cliente](./APRESENTACAO_CLIENTE.html): slides navegáveis, com opção de impressão ou PDF.
+- [Checklist de entrega](./CHECKLIST_ENTREGA.md): revisão com a associação, testes funcionais e preparação de publicação.
 
 ## 🎯 Objetivos do Sistema
 

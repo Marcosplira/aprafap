@@ -544,6 +544,20 @@ class TransparenciaDashboardTests(TestCase):
 
         self.assertEqual(document_response.status_code, 404)
 
+    def test_published_record_without_document_returns_not_found(self):
+        publication = PublicacaoTransparencia.objects.create(
+            titulo='Publicação sem arquivo',
+            categoria='prestacao',
+            descricao='Ainda sem documento anexado.',
+            publicado=True,
+        )
+
+        response = self.client.get(
+            reverse('documento_publicacao', args=[publication.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
     def test_published_document_is_served_as_download(self):
         with TemporaryDirectory() as media_root:
             with override_settings(MEDIA_ROOT=media_root):
@@ -588,9 +602,24 @@ class TransparenciaDashboardTests(TestCase):
 
         response = self.client.get('/gestao/')
         projects_response = self.client.get(reverse('gestao_projetos'))
+        publications_response = self.client.get(reverse('gestao_publicacoes'))
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(projects_response.status_code, 403)
+        self.assertEqual(publications_response.status_code, 403)
+
+    def test_staff_dashboard_links_to_publication_management(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-link-publicacoes',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(reverse('gestao_inicio'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse('gestao_publicacoes'))
 
     def test_staff_can_search_and_filter_project_management_list(self):
         staff_user = get_user_model().objects.create_user(
@@ -613,6 +642,29 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.context['projetos'].paginator.count, 1)
         self.assertContains(response, 'Encontro de produtores')
         self.assertNotContains(response, 'Ação em preparação')
+
+    def test_staff_can_search_and_filter_publication_management_list(self):
+        staff_user = get_user_model().objects.create_user(
+            username='equipe-publicacoes-filtro',
+            password='senha-de-teste',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+
+        response = self.client.get(
+            reverse('gestao_publicacoes'),
+            {
+                'q': 'Recurso para produção',
+                'status': 'publicadas',
+                'categoria': 'financeiro',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['publicacoes'].paginator.count, 1)
+        self.assertContains(response, 'Recurso para produção')
+        self.assertNotContains(response, 'Registro ainda não publicado')
+        self.assertContains(response, 'Buscar e filtrar')
 
     def test_staff_can_open_printable_qr_labels_for_published_projects(self):
         staff_user = get_user_model().objects.create_user(

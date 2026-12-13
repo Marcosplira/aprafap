@@ -49,6 +49,13 @@ Rascunhos não recebem etiquetas públicas e não podem ser acessados pelo link 
 4. Salve como rascunho para revisão. Marque **Publicado** somente depois da conferência.
 5. A publicação fica disponível no Portal da Transparência e na página inicial após ser publicada. O documento é baixado somente quando o registro está publicado; arquivos de rascunhos não são servidos pelo portal público.
 
+## Gerenciar publicações existentes
+
+1. No painel de gestão, use **Buscar e gerenciar todas as publicações**.
+2. Pesquise pelo título, descrição ou órgão responsável.
+3. Use os filtros de situação e categoria; a lista permite avançar entre páginas.
+4. Os botões de ação permitem abrir a publicação no portal, editar ou excluir o registro. A exclusão pede confirmação.
+
 ## Usar o painel de resumo da gestão
 
 Ao entrar em `/gestao/`, a equipe encontra indicadores atualizados a partir dos cadastros existentes:
