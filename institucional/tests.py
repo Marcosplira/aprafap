@@ -185,7 +185,11 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'institucional/images/agricultura-familiar.jpeg')
         self.assertContains(response, 'id="galeria"')
         self.assertContains(response, 'Galeria de atividades')
+        self.assertContains(response, 'Produção de hortaliças')
+        self.assertContains(response, 'Criação de caprinos')
+        self.assertContains(response, 'Feira da agricultura familiar')
         self.assertContains(response, 'Notícias e comunicados')
+        self.assertContains(response, 'aspect-video')
         self.assertContains(response, 'Oportunidades')
         self.assertContains(response, 'Publicações recentes')
         self.assertContains(response, 'Recurso para produção')
@@ -289,7 +293,7 @@ class TransparenciaDashboardTests(TestCase):
                     ProjetoAcao.objects.filter(is_demo=True).count(),
                     1,
                 )
-                self.assertEqual(Noticia.objects.filter(is_demo=True).count(), 2)
+                self.assertEqual(Noticia.objects.filter(is_demo=True).count(), 3)
                 self.assertEqual(
                     Oportunidade.objects.filter(is_demo=True).count(),
                     1,
@@ -302,10 +306,14 @@ class TransparenciaDashboardTests(TestCase):
                 )
                 self.assertEqual(
                     FotoGaleria.objects.filter(is_demo=True).count(),
-                    4,
+                    8,
                 )
 
                 homepage = self.client.get('/')
+                self.assertEqual(
+                    homepage.context['fotos_galeria'].count(),
+                    8,
+                )
                 transparency = self.client.get(reverse('transparencia'))
                 spreadsheet = self.client.get(
                     reverse('transparencia_exportar')
@@ -317,6 +325,11 @@ class TransparenciaDashboardTests(TestCase):
                     'Exemplo demonstrativo',
                 )
                 self.assertContains(homepage, 'Capacitação e troca de conhecimentos')
+                self.assertContains(
+                    homepage,
+                    'Agricultura familiar fortalece a produção de alimentos',
+                )
+                self.assertContains(homepage, 'aspect-video')
                 self.assertContains(homepage, 'Prazo: consulte publicação oficial')
                 self.assertContains(
                     homepage,
@@ -342,6 +355,23 @@ class TransparenciaDashboardTests(TestCase):
                     spreadsheet,
                     'Relatório demonstrativo',
                 )
+
+                noticia = Noticia.objects.get(
+                    titulo=(
+                        'Agricultura familiar fortalece a produção de alimentos'
+                    ),
+                    is_demo=True,
+                )
+                self.assertTrue(noticia.imagem)
+                noticia_detail = self.client.get(
+                    reverse('noticia_publica', args=[noticia.pk])
+                )
+                noticia_image = self.client.get(
+                    reverse('imagem_noticia', args=[noticia.pk])
+                )
+                self.assertContains(noticia_detail, 'aspect-video')
+                self.assertEqual(noticia_image.status_code, 200)
+                noticia_image.close()
 
                 for foto in FotoGaleria.objects.filter(is_demo=True):
                     image_response = self.client.get(
@@ -565,6 +595,10 @@ class TransparenciaDashboardTests(TestCase):
         self.assertContains(response, 'galeria-capacitacao-rural.jpeg')
         self.assertContains(response, 'galeria-reuniao-produtores.jpeg')
         self.assertContains(response, 'galeria-desenvolvimento-rural.jpeg')
+        self.assertContains(response, 'galeria-producao-hortalicas.jpeg')
+        self.assertContains(response, 'galeria-criacao-caprinos.jpeg')
+        self.assertContains(response, 'galeria-capacitacao-produtores.jpeg')
+        self.assertContains(response, 'galeria-feira-agricultura-familiar.jpeg')
         self.assertContains(response, 'não é um documento ou registro oficial')
 
     def test_transparency_page_links_to_restricted_publication_form(self):

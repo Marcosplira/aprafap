@@ -447,7 +447,7 @@
                         <img src="{% url 'imagem_noticia' noticia.pk %}"
                              alt="Imagem da notícia: {{ noticia.titulo }}"
                              loading="lazy"
-                             class="h-48 w-full object-cover">
+                             class="aspect-video w-full object-cover">
                         {% endif %}
                         <div class="p-6">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -511,6 +511,26 @@
                         <p class="mt-4 text-xs font-semibold text-amber-900">
                             Texto ilustrativo; não anuncia uma atividade confirmada.
                         </p>
+                    </article>
+                    <article class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-feira-agricultura-familiar.jpeg' %}"
+                             alt="Agricultoras em uma banca com alimentos da agricultura familiar"
+                             loading="lazy"
+                             class="aspect-video w-full object-cover">
+                        <div class="p-6">
+                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                Exemplo demonstrativo · Institucional
+                            </span>
+                            <h3 class="mt-4 text-lg font-bold text-gray-900">
+                                Agricultura familiar fortalece a produção de alimentos
+                            </h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                                Conteúdo ilustrativo sobre a produção e a comercialização de alimentos.
+                            </p>
+                            <p class="mt-4 text-xs font-semibold text-amber-900">
+                                Não é notícia oficial nem relata uma atividade confirmada pela APRAFAP.
+                            </p>
+                        </div>
                     </article>
                     <p class="rounded-xl border border-dashed border-green-300 bg-green-50 p-6 text-sm text-gray-600 md:col-span-2 lg:col-span-1">
                         As notícias oficiais aparecerão aqui quando forem cadastradas e publicadas pela equipe autorizada.
@@ -607,7 +627,7 @@
                         <img src="{% url 'imagem_galeria' foto.pk %}"
                              alt="{{ foto.titulo }}{% if foto.legenda %}: {{ foto.legenda }}{% endif %}"
                              loading="lazy"
-                             class="h-60 w-full object-cover">
+                             class="aspect-[4/3] w-full object-cover">
                         <figcaption class="p-4">
                             <span class="text-xs font-bold uppercase tracking-wide text-green-700">
                                 {{ foto.get_categoria_display }}
@@ -631,7 +651,7 @@
                         <img src="{% static 'institucional/images/demonstracao/galeria-agricultura-familiar.jpeg' %}"
                              alt="Família trabalhando em uma horta"
                              loading="lazy"
-                             class="h-60 w-full object-cover">
+                             class="aspect-[4/3] w-full object-cover">
                         <figcaption class="p-4">
                             <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Atividade</span>
                             <h3 class="mt-1 font-bold text-green-950">Agricultura familiar</h3>
@@ -642,7 +662,7 @@
                         <img src="{% static 'institucional/images/demonstracao/galeria-capacitacao-rural.jpeg' %}"
                              alt="Agricultores participando de uma atividade formativa"
                              loading="lazy"
-                             class="h-60 w-full object-cover">
+                             class="aspect-[4/3] w-full object-cover">
                         <figcaption class="p-4">
                             <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Capacitação</span>
                             <h3 class="mt-1 font-bold text-green-950">Capacitação rural</h3>
@@ -653,7 +673,7 @@
                         <img src="{% static 'institucional/images/demonstracao/galeria-reuniao-produtores.jpeg' %}"
                              alt="Grupo reunido durante uma atividade de formação rural"
                              loading="lazy"
-                             class="h-60 w-full object-cover">
+                             class="aspect-[4/3] w-full object-cover">
                         <figcaption class="p-4">
                             <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Reunião</span>
                             <h3 class="mt-1 font-bold text-green-950">Reunião de produtores</h3>
@@ -664,11 +684,55 @@
                         <img src="{% static 'institucional/images/demonstracao/galeria-desenvolvimento-rural.jpeg' %}"
                              alt="Trator trabalhando em uma área rural"
                              loading="lazy"
-                             class="h-60 w-full object-cover">
+                             class="aspect-[4/3] w-full object-cover">
                         <figcaption class="p-4">
                             <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Desenvolvimento rural</span>
                             <h3 class="mt-1 font-bold text-green-950">Desenvolvimento rural</h3>
                             <p class="mt-1 text-sm text-gray-600">Exemplo visual de atividade agrícola.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-producao-hortalicas.jpeg' %}"
+                             alt="Agricultores colhendo hortaliças em uma horta"
+                             loading="lazy"
+                             class="aspect-[4/3] w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Atividade</span>
+                            <h3 class="mt-1 font-bold text-green-950">Produção de hortaliças</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de plantio e colheita na agricultura familiar.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-criacao-caprinos.jpeg' %}"
+                             alt="Família junto a caprinos em uma propriedade rural"
+                             loading="lazy"
+                             class="aspect-[4/3] w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Atividade</span>
+                            <h3 class="mt-1 font-bold text-green-950">Criação de caprinos</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual relacionado à caprinocultura familiar.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-capacitacao-produtores.jpeg' %}"
+                             alt="Produtores participando de uma capacitação rural"
+                             loading="lazy"
+                             class="aspect-[4/3] w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Capacitação</span>
+                            <h3 class="mt-1 font-bold text-green-950">Encontro de capacitação rural</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de encontro e formação de produtores.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-feira-agricultura-familiar.jpeg' %}"
+                             alt="Banca de alimentos da agricultura familiar em uma feira"
+                             loading="lazy"
+                             class="aspect-[4/3] w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Evento</span>
+                            <h3 class="mt-1 font-bold text-green-950">Feira da agricultura familiar</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de comercialização de alimentos.</p>
                         </figcaption>
                     </figure>
                     <p class="rounded-xl border border-dashed border-green-300 bg-green-50 p-6 text-sm text-gray-600 sm:col-span-2 lg:col-span-1">

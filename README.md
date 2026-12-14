@@ -82,7 +82,7 @@ O portal busca contribuir para a transparência, organização documental e aces
 
 ### Projetos e ações
 
-A equipe pode cadastrar projetos, notícias, oportunidades, fotos da galeria e publicações na área de gestão em `/gestao/`. Centrais próprias permitem criar, revisar e excluir notícias, oportunidades e fotos; as centrais de publicações e projetos oferecem busca, filtros e paginação. O painel mostra indicadores, gráficos e um resumo local dos cadastros. O assistente público responde perguntas usando informações que já estão publicadas no portal, sem API externa ou geração de respostas por IA. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Quando não há conteúdo real, a página inicial apresenta estados vazios em vez de inventar notícias, oportunidades ou fotografias.
+A equipe pode cadastrar projetos, notícias, oportunidades, fotos da galeria e publicações na área de gestão em `/gestao/`. Centrais próprias permitem criar, revisar e excluir notícias, oportunidades e fotos; as centrais de publicações e projetos oferecem busca, filtros e paginação. O painel mostra indicadores, gráficos e um resumo local dos cadastros. O assistente público responde perguntas usando informações que já estão publicadas no portal, sem API externa ou geração de respostas por IA. As pessoas podem solicitar uma conta pela tela de login, mas ela permanece bloqueada até um superadministrador aprová-la. Os registros aparecem no site somente depois de publicados. Se os exemplos demonstrativos forem carregados, eles aparecem identificados como exemplos até serem substituídos por conteúdo oficial; sem exemplos ou registros oficiais, as seções mostram estados vazios.
 
 ### ⚙️ 3. Painel Administrativo (`/admin/`)
 
@@ -214,7 +214,7 @@ Para apresentar o portal com conteúdo de exemplo, execute:
 uv run python manage.py load_demo_content
 ```
 
-O comando é idempotente e cadastra textos e imagens marcados como demonstrativos (`is_demo`). Esses exemplos não entram nos indicadores, relatórios CSV ou no painel operacional. Quando houver conteúdo oficial publicado na mesma seção, os exemplos daquela seção deixam de aparecer ao público. Confira e mantenha essa identificação ao apresentar o site.
+O comando é idempotente e cadastra textos e imagens marcados como demonstrativos (`is_demo`), incluindo oito fotos de galeria e uma notícia ilustrada com imagem horizontal em proporção 16:9. Esses exemplos não entram nos indicadores, relatórios CSV ou no painel operacional. Quando houver conteúdo oficial publicado na mesma seção, os exemplos daquela seção deixam de aparecer ao público. Confira e mantenha essa identificação ao apresentar o site.
 
 ### 5. Criar uma conta para a equipe
 

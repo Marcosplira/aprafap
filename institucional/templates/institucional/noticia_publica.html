@@ -26,7 +26,7 @@
             {% if noticia.imagem %}
             <img src="{% url 'imagem_noticia' noticia.pk %}"
                  alt="Imagem da notícia: {{ noticia.titulo }}"
-                 class="max-h-[28rem] w-full object-cover">
+                 class="aspect-video w-full object-cover">
             {% endif %}
             <div class="p-8 sm:p-10">
                 <div class="flex flex-wrap items-center gap-3">

@@ -102,7 +102,7 @@ def home(request):
     )
     fotos_galeria = _publicados_ou_demonstrativos(
         FotoGaleria.objects.all()
-    )[:6]
+    )[:8]
     assistant_public_items = {
         'news': [
             {

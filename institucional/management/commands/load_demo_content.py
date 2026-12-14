@@ -46,6 +46,38 @@ GALLERY_DEMOS = (
         'legenda': 'Imagem demonstrativa de atividade agrícola.',
         'arquivo': 'galeria-desenvolvimento-rural.jpeg',
     },
+    {
+        'titulo': 'Produção de hortaliças',
+        'categoria': 'atividade',
+        'legenda': (
+            'Exemplo demonstrativo de plantio e colheita na agricultura '
+            'familiar.'
+        ),
+        'arquivo': 'galeria-producao-hortalicas.jpeg',
+    },
+    {
+        'titulo': 'Criação de caprinos',
+        'categoria': 'atividade',
+        'legenda': 'Exemplo demonstrativo de fortalecimento da caprinocultura.',
+        'arquivo': 'galeria-criacao-caprinos.jpeg',
+    },
+    {
+        'titulo': 'Encontro de capacitação rural',
+        'categoria': 'capacitacao',
+        'legenda': (
+            'Exemplo demonstrativo de encontros e formação dos produtores.'
+        ),
+        'arquivo': 'galeria-capacitacao-produtores.jpeg',
+    },
+    {
+        'titulo': 'Feira da agricultura familiar',
+        'categoria': 'evento',
+        'legenda': (
+            'Exemplo demonstrativo de comercialização de alimentos da '
+            'agricultura familiar.'
+        ),
+        'arquivo': 'galeria-feira-agricultura-familiar.jpeg',
+    },
 )
 
 
@@ -126,17 +158,47 @@ class Command(BaseCommand):
                     'oportunidades e fortalecer o trabalho coletivo.'
                 ),
             },
+            {
+                'titulo': (
+                    'Agricultura familiar fortalece a produção de alimentos'
+                ),
+                'categoria': 'institucional',
+                'resumo': (
+                    'Conteúdo ilustrativo sobre a produção e a comercialização '
+                    'de alimentos.'
+                ),
+                'conteudo': (
+                    'Exemplo demonstrativo; não corresponde a notícia oficial '
+                    'ou atividade confirmada pela APRAFAP. A agricultura '
+                    'familiar contribui para a oferta de alimentos e pode '
+                    'fortalecer os circuitos locais de comercialização.'
+                ),
+                'arquivo_imagem': 'galeria-feira-agricultura-familiar.jpeg',
+            },
         )
         for noticia_data in noticias:
-            _registro, was_created = Noticia.objects.get_or_create(
+            noticia, was_created = Noticia.objects.get_or_create(
                 titulo=noticia_data['titulo'],
                 is_demo=True,
                 defaults={
-                    **noticia_data,
+                    **{
+                        chave: valor
+                        for chave, valor in noticia_data.items()
+                        if chave != 'arquivo_imagem'
+                    },
                     'publicado': True,
                 },
             )
             created['noticias'] += was_created
+            arquivo_imagem = noticia_data.get('arquivo_imagem')
+            if arquivo_imagem and not noticia.imagem:
+                caminho_imagem = DEMO_IMAGE_DIRECTORY / arquivo_imagem
+                with caminho_imagem.open('rb') as imagem:
+                    noticia.imagem.save(
+                        caminho_imagem.name,
+                        File(imagem),
+                        save=True,
+                    )
 
         oportunidade, was_created = Oportunidade.objects.get_or_create(
             titulo='Programa de incentivo à agricultura familiar',
