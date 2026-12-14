@@ -212,7 +212,7 @@ uv run python manage.py migrate
 uv run python manage.py createsuperuser
 ```
 
-Essa conta pode acessar a área de gestão em `http://127.0.0.1:8000/gestao/`. A página de login é `http://127.0.0.1:8000/gestao/entrar/`.
+No ambiente local, essa conta pode acessar a área de gestão em `http://127.0.0.1:8000/gestao/`. A página de login local é `http://127.0.0.1:8000/gestao/entrar/`.
 
 Pessoas da equipe também podem solicitar uma conta pela tela de login. A solicitação não ativa a conta; um superadministrador deve revisar e aprovar o acesso.
 
@@ -224,7 +224,17 @@ uv run python manage.py runserver
 
 ### 6. Acessar o sistema
 
-| Ambiente | Endereço |
+**Site publicado**
+
+| Página | Endereço |
+|---|---|
+| 🏠 Site institucional | [aprafap.pythonanywhere.com](https://aprafap.pythonanywhere.com/) |
+| 📊 Transparência | [Portal da Transparência](https://aprafap.pythonanywhere.com/transparencia/) |
+| 🎞️ Apresentação | [Slides do projeto](https://aprafap.pythonanywhere.com/apresentacao/) |
+
+**Ambiente local** — disponível depois de iniciar o servidor com `runserver`
+
+| Página | Endereço local |
 |---|---|
 | 🏠 Site institucional | http://127.0.0.1:8000/ |
 | 📊 Transparência | http://127.0.0.1:8000/transparencia/ |
