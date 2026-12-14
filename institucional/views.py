@@ -56,6 +56,14 @@ CONTEUDOS_GESTAO = {
 }
 
 
+def _publicados_ou_demonstrativos(queryset):
+    publicados = queryset.filter(publicado=True)
+    registros_reais = publicados.filter(is_demo=False)
+    if registros_reais.exists():
+        return registros_reais
+    return publicados.filter(is_demo=True)
+
+
 def staff_required(view_func):
     @wraps(view_func)
     def wrapped_view(request, *args, **kwargs):
@@ -78,23 +86,30 @@ def superuser_required(view_func):
 
 def home(request):
     hoje = timezone.localdate()
-    ultimas_publicacoes = PublicacaoTransparencia.objects.filter(
-        publicado=True
+    ultimas_publicacoes = _publicados_ou_demonstrativos(
+        PublicacaoTransparencia.objects.all()
     ).order_by('-id')[:3]
-    projetos_acoes = ProjetoAcao.objects.filter(publicado=True)[:6]
-    noticias = Noticia.objects.filter(publicado=True)[:3]
+    projetos_acoes = _publicados_ou_demonstrativos(
+        ProjetoAcao.objects.all()
+    )[:6]
+    noticias = _publicados_ou_demonstrativos(
+        Noticia.objects.all()
+    )[:3]
     oportunidades = (
-        Oportunidade.objects.filter(publicado=True)
+        _publicados_ou_demonstrativos(Oportunidade.objects.all())
         .filter(Q(prazo__isnull=True) | Q(prazo__gte=hoje))
         .order_by(F('prazo').asc(nulls_last=True), '-publicado_em')[:4]
     )
-    fotos_galeria = FotoGaleria.objects.filter(publicado=True)[:6]
+    fotos_galeria = _publicados_ou_demonstrativos(
+        FotoGaleria.objects.all()
+    )[:6]
     assistant_public_items = {
         'news': [
             {
                 'title': item.titulo,
                 'summary': item.resumo,
                 'url': reverse('noticia_publica', args=[item.pk]),
+                'isDemo': item.is_demo,
             }
             for item in noticias
         ],
@@ -104,6 +119,7 @@ def home(request):
                 'summary': item.resumo,
                 'url': reverse('oportunidade_publica', args=[item.pk]),
                 'deadline': item.prazo.strftime('%d/%m/%Y') if item.prazo else '',
+                'isDemo': item.is_demo,
             }
             for item in oportunidades
         ],
@@ -112,6 +128,7 @@ def home(request):
                 'title': item.titulo,
                 'summary': item.resumo,
                 'url': reverse('projeto_publico', args=[item.pk]),
+                'isDemo': item.is_demo,
             }
             for item in projetos_acoes
         ],
@@ -120,6 +137,7 @@ def home(request):
                 'title': item.titulo,
                 'category': item.get_categoria_display(),
                 'url': reverse('transparencia'),
+                'isDemo': item.is_demo,
             }
             for item in ultimas_publicacoes
         ],
@@ -127,10 +145,17 @@ def home(request):
             {
                 'title': item.titulo,
                 'url': reverse('home') + '#galeria',
+                'isDemo': item.is_demo,
             }
             for item in fotos_galeria
         ],
-        'galleryCount': FotoGaleria.objects.filter(publicado=True).count(),
+        'galleryCount': _publicados_ou_demonstrativos(
+            FotoGaleria.objects.all()
+        ).count(),
+        'galleryIsDemo': not FotoGaleria.objects.filter(
+            publicado=True,
+            is_demo=False,
+        ).exists(),
     }
 
     return render(
@@ -146,16 +171,22 @@ def home(request):
             'indicadores_publicos': {
                 'projetos': ProjetoAcao.objects.filter(
                     publicado=True,
+                    is_demo=False,
                     tipo='projeto',
                 ).count(),
                 'atividades': ProjetoAcao.objects.filter(
                     publicado=True,
+                    is_demo=False,
                     tipo__in=('atividade', 'evento'),
                 ).count(),
                 'publicacoes': PublicacaoTransparencia.objects.filter(
                     publicado=True,
+                    is_demo=False,
                 ).count(),
-                'noticias': Noticia.objects.filter(publicado=True).count(),
+                'noticias': Noticia.objects.filter(
+                    publicado=True,
+                    is_demo=False,
+                ).count(),
             },
             'assistant_public_items': assistant_public_items,
         },
@@ -270,13 +301,15 @@ def solicitar_acesso(request):
 @staff_required
 def gestao_inicio(request):
     hoje = timezone.localdate()
-    publicacoes_stats = PublicacaoTransparencia.objects.aggregate(
+    publicacoes_reais = PublicacaoTransparencia.objects.filter(is_demo=False)
+    projetos_reais = ProjetoAcao.objects.filter(is_demo=False)
+    publicacoes_stats = publicacoes_reais.aggregate(
         total=Count('pk'),
         publicadas=Count('pk', filter=Q(publicado=True)),
         rascunhos=Count('pk', filter=Q(publicado=False)),
         valor_publicado=Sum('valor', filter=Q(publicado=True)),
     )
-    projetos_stats = ProjetoAcao.objects.aggregate(
+    projetos_stats = projetos_reais.aggregate(
         total=Count('pk'),
         publicados=Count('pk', filter=Q(publicado=True)),
         rascunhos=Count('pk', filter=Q(publicado=False)),
@@ -288,7 +321,7 @@ def gestao_inicio(request):
     total_rascunhos = (
         publicacoes_stats['rascunhos'] + projetos_stats['rascunhos']
     )
-    total_documentos = PublicacaoTransparencia.objects.exclude(
+    total_documentos = publicacoes_reais.exclude(
         documento=''
     ).count()
     valor_publicado = (
@@ -297,7 +330,7 @@ def gestao_inicio(request):
 
     categorias_registradas = {
         item['categoria']: item['total']
-        for item in PublicacaoTransparencia.objects.values('categoria').annotate(
+        for item in publicacoes_reais.values('categoria').annotate(
             total=Count('pk')
         )
     }
@@ -307,6 +340,7 @@ def gestao_inicio(request):
         '#0d9488',
         '#ca8a04',
         '#ea580c',
+        '#2563eb',
     )
     categorias_publicacoes = [
         {
@@ -325,7 +359,7 @@ def gestao_inicio(request):
 
     tipos_registrados = {
         item['tipo']: item['total']
-        for item in ProjetoAcao.objects.values('tipo').annotate(
+        for item in projetos_reais.values('tipo').annotate(
             total=Count('pk')
         )
     }
@@ -482,7 +516,8 @@ def gestao_inicio(request):
     )
     proximas_iniciativas = (
         ProjetoAcao.objects.filter(
-            Q(data_inicio__gte=hoje) | Q(data_fim__gte=hoje)
+            Q(data_inicio__gte=hoje) | Q(data_fim__gte=hoje),
+            is_demo=False,
         )
         .order_by(Coalesce('data_inicio', 'data_fim'), 'titulo')[:6]
     )
@@ -490,8 +525,8 @@ def gestao_inicio(request):
         request,
         'institucional/gestao.html',
         {
-            'publicacoes': PublicacaoTransparencia.objects.all()[:10],
-            'projetos_acoes': ProjetoAcao.objects.all()[:10],
+            'publicacoes': publicacoes_reais[:10],
+            'projetos_acoes': projetos_reais[:10],
             'proximas_iniciativas': proximas_iniciativas,
             'hoje': hoje,
             'solicitacoes_pendentes': solicitacoes_pendentes,
@@ -518,26 +553,28 @@ def gestao_inicio(request):
 @login_required(login_url='gestao_login')
 @staff_required
 def gestao_conteudos(request):
-    paginas = {
-        'noticias': Paginator(Noticia.objects.all(), 8).get_page(
-            request.GET.get('noticias_page')
-        ),
-        'oportunidades': Paginator(Oportunidade.objects.all(), 8).get_page(
-            request.GET.get('oportunidades_page')
-        ),
-        'fotos_galeria': Paginator(FotoGaleria.objects.all(), 8).get_page(
-            request.GET.get('galeria_page')
-        ),
-    }
     return render(
         request,
         'institucional/gestao_conteudos.html',
         {
-            **paginas,
+            'noticias': Paginator(
+                Noticia.objects.filter(is_demo=False),
+                8,
+            ).get_page(request.GET.get('noticias_page')),
+            'oportunidades': Paginator(
+                Oportunidade.objects.filter(is_demo=False),
+                8,
+            ).get_page(request.GET.get('oportunidades_page')),
+            'fotos_galeria': Paginator(
+                FotoGaleria.objects.filter(is_demo=False),
+                8,
+            ).get_page(request.GET.get('galeria_page')),
             'totais': {
-                'noticias': Noticia.objects.count(),
-                'oportunidades': Oportunidade.objects.count(),
-                'fotos': FotoGaleria.objects.count(),
+                'noticias': Noticia.objects.filter(is_demo=False).count(),
+                'oportunidades': Oportunidade.objects.filter(
+                    is_demo=False
+                ).count(),
+                'fotos': FotoGaleria.objects.filter(is_demo=False).count(),
             },
         },
     )
@@ -619,7 +656,7 @@ def gestao_projetos(request):
     status = request.GET.get('status', 'todos')
     tipo = request.GET.get('tipo', 'todos')
 
-    projetos = ProjetoAcao.objects.all()
+    projetos = ProjetoAcao.objects.filter(is_demo=False)
     if status == 'publicados':
         projetos = projetos.filter(publicado=True)
     elif status == 'rascunhos':
@@ -640,7 +677,7 @@ def gestao_projetos(request):
             | Q(descricao__icontains=busca)
         )
 
-    totais = ProjetoAcao.objects.aggregate(
+    totais = ProjetoAcao.objects.filter(is_demo=False).aggregate(
         total=Count('pk'),
         publicados=Count('pk', filter=Q(publicado=True)),
         rascunhos=Count('pk', filter=Q(publicado=False)),
@@ -668,7 +705,12 @@ def gestao_projetos_etiquetas(request):
     return render(
         request,
         'institucional/gestao_projetos_etiquetas.html',
-        {'projetos': ProjetoAcao.objects.filter(publicado=True)},
+        {
+            'projetos': ProjetoAcao.objects.filter(
+                publicado=True,
+                is_demo=False,
+            )
+        },
     )
 
 
@@ -679,7 +721,7 @@ def gestao_publicacoes(request):
     status = request.GET.get('status', 'todos')
     categoria = request.GET.get('categoria', 'todas')
 
-    publicacoes = PublicacaoTransparencia.objects.all()
+    publicacoes = PublicacaoTransparencia.objects.filter(is_demo=False)
     if status == 'publicadas':
         publicacoes = publicacoes.filter(publicado=True)
     elif status == 'rascunhos':
@@ -702,7 +744,7 @@ def gestao_publicacoes(request):
             | Q(orgao_responsavel__icontains=busca)
         )
 
-    totais = PublicacaoTransparencia.objects.aggregate(
+    totais = PublicacaoTransparencia.objects.filter(is_demo=False).aggregate(
         total=Count('pk'),
         publicadas=Count('pk', filter=Q(publicado=True)),
         rascunhos=Count('pk', filter=Q(publicado=False)),
@@ -725,7 +767,12 @@ def gestao_publicacoes(request):
 
 @require_GET
 def projeto_qrcode(request, pk):
-    projeto = get_object_or_404(ProjetoAcao, pk=pk, publicado=True)
+    projeto = get_object_or_404(
+        ProjetoAcao,
+        pk=pk,
+        publicado=True,
+        is_demo=False,
+    )
     destino = (
         f'{settings.SITE_URL}{reverse("projeto_publico", args=[projeto.pk])}'
         if settings.SITE_URL
@@ -958,8 +1005,18 @@ def site_qrcode(request):
 
 
 def transparencia(request):
-    todas_publicacoes = PublicacaoTransparencia.objects.filter(publicado=True)
+    publicacoes_publicas = PublicacaoTransparencia.objects.filter(
+        publicado=True
+    )
+    publicacoes_reais = publicacoes_publicas.filter(is_demo=False)
+    demonstracoes_visiveis = not publicacoes_reais.exists()
+    todas_publicacoes = (
+        publicacoes_publicas.filter(is_demo=True)
+        if demonstracoes_visiveis
+        else publicacoes_reais
+    )
     publicacoes = todas_publicacoes
+    totais_reais = publicacoes_reais
 
     categoria = request.GET.get('categoria', '').strip()
     busca = request.GET.get('busca', '').strip()
@@ -972,8 +1029,8 @@ def transparencia(request):
             Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
         )
 
-    total_publicacoes = todas_publicacoes.count()
-    totais = todas_publicacoes.aggregate(
+    total_publicacoes = totais_reais.count()
+    totais = totais_reais.aggregate(
         valor_total=Sum('valor'),
         publicacoes_bens=Count(
             'id',
@@ -982,7 +1039,7 @@ def transparencia(request):
         documentos=Count('documento', filter=~Q(documento='')),
     )
     contagem_por_categoria = dict(
-        todas_publicacoes.values('categoria')
+        totais_reais.values('categoria')
         .annotate(total=Count('id'))
         .values_list('categoria', 'total')
     )
@@ -1008,6 +1065,7 @@ def transparencia(request):
         'institucional/transparencia.html',
         {
             'publicacoes': publicacoes,
+            'demonstracoes_visiveis': demonstracoes_visiveis,
             'categorias': PublicacaoTransparencia.CATEGORIAS,
             'categoria_atual': categoria or '',
             'busca_atual': busca or '',
@@ -1024,7 +1082,10 @@ def transparencia(request):
 
 
 def exportar_transparencia(request):
-    publicacoes = PublicacaoTransparencia.objects.filter(publicado=True)
+    publicacoes = PublicacaoTransparencia.objects.filter(
+        publicado=True,
+        is_demo=False,
+    )
     categoria = request.GET.get('categoria', '').strip()
     busca = request.GET.get('busca', '').strip()
 
@@ -1058,6 +1119,7 @@ def exportar_transparencia(request):
         'implemento': '🛠️',
         'equipamento': '⚙️',
         'prestacao': '📄',
+        'institucional': '📁',
     }
     for item in publicacoes:
         documento_url = (
@@ -1099,7 +1161,10 @@ def exportar_projetos_acoes(_request):
         'atividade': '🤝',
         'evento': '📅',
     }
-    for item in ProjetoAcao.objects.filter(publicado=True):
+    for item in ProjetoAcao.objects.filter(
+        publicado=True,
+        is_demo=False,
+    ):
         escritor.writerow([
             icones_por_tipo.get(item.tipo, '📁'),
             _valor_csv(item.get_tipo_display()),

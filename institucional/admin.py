@@ -11,11 +11,18 @@ from .models import (
 
 @admin.register(ProjetoAcao)
 class ProjetoAcaoAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'tipo', 'data_inicio', 'publicado', 'criado_em')
-    list_filter = ('tipo', 'publicado', 'data_inicio')
+    list_display = (
+        'titulo',
+        'tipo',
+        'data_inicio',
+        'publicado',
+        'is_demo',
+        'criado_em',
+    )
+    list_filter = ('tipo', 'publicado', 'is_demo', 'data_inicio')
     search_fields = ('titulo', 'resumo', 'descricao')
     list_editable = ('publicado',)
-    readonly_fields = ('criado_em',)
+    readonly_fields = ('criado_em', 'is_demo')
     fieldsets = (
         ('Informações', {
             'fields': ('titulo', 'tipo', 'resumo', 'descricao'),
@@ -24,7 +31,7 @@ class ProjetoAcaoAdmin(admin.ModelAdmin):
             'fields': ('data_inicio', 'data_fim'),
         }),
         ('Publicação', {
-            'fields': ('publicado', 'criado_em'),
+            'fields': ('publicado', 'is_demo', 'criado_em'),
         }),
     )
 @admin.register(PublicacaoTransparencia)
@@ -36,11 +43,13 @@ class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
         'orgao_responsavel',
         'data_recebimento',
         'publicado',
+        'is_demo',
     )
 
     list_filter = (
         'categoria',
         'publicado',
+        'is_demo',
         'data_publicacao',
     )
 
@@ -52,7 +61,7 @@ class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
 
     list_editable = ('publicado',)
 
-    readonly_fields = ('data_publicacao',)
+    readonly_fields = ('data_publicacao', 'is_demo')
 
     fieldsets = (
         ('Informações da publicação', {
@@ -75,6 +84,7 @@ class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
         ('Publicação', {
             'fields': (
                 'publicado',
+                'is_demo',
                 'data_publicacao',
             )
         }),
@@ -83,23 +93,35 @@ class PublicacaoTransparenciaAdmin(admin.ModelAdmin):
 
 @admin.register(Noticia)
 class NoticiaAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'categoria', 'publicado', 'publicado_em')
-    list_filter = ('categoria', 'publicado')
+    list_display = (
+        'titulo',
+        'categoria',
+        'publicado',
+        'is_demo',
+        'publicado_em',
+    )
+    list_filter = ('categoria', 'publicado', 'is_demo')
     search_fields = ('titulo', 'resumo', 'conteudo')
-    readonly_fields = ('criado_em', 'publicado_em')
+    readonly_fields = ('criado_em', 'publicado_em', 'is_demo')
 
 
 @admin.register(Oportunidade)
 class OportunidadeAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'categoria', 'prazo', 'publicado')
-    list_filter = ('categoria', 'publicado')
+    list_display = ('titulo', 'categoria', 'prazo', 'publicado', 'is_demo')
+    list_filter = ('categoria', 'publicado', 'is_demo')
     search_fields = ('titulo', 'resumo', 'descricao')
-    readonly_fields = ('criado_em', 'publicado_em')
+    readonly_fields = ('criado_em', 'publicado_em', 'is_demo')
 
 
 @admin.register(FotoGaleria)
 class FotoGaleriaAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'categoria', 'data_registro', 'publicado')
-    list_filter = ('categoria', 'publicado', 'data_registro')
+    list_display = (
+        'titulo',
+        'categoria',
+        'data_registro',
+        'publicado',
+        'is_demo',
+    )
+    list_filter = ('categoria', 'publicado', 'is_demo', 'data_registro')
     search_fields = ('titulo', 'legenda')
-    readonly_fields = ('criado_em',)
+    readonly_fields = ('criado_em', 'is_demo')

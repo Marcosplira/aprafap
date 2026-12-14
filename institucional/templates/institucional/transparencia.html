@@ -147,6 +147,15 @@
             {% endif %}
         </section>
 
+        {% if demonstracoes_visiveis and publicacoes %}
+        <aside class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+            <h2 class="font-bold">Exemplos demonstrativos</h2>
+            <p class="mt-1 text-sm leading-relaxed">
+                Os itens abaixo são apenas modelos de apresentação. Não são documentos oficiais, não contêm valores reais e não entram nos indicadores nem na planilha exportada.
+            </p>
+        </aside>
+        {% endif %}
+
         <!-- FORMULÁRIO DE BUSCA E FILTRO -->
         <form id="publicacoes" method="GET" action="{% url 'transparencia' %}" class="bg-white p-6 rounded-xl shadow mb-5 grid md:grid-cols-4 gap-4">
             <div class="md:col-span-2">
@@ -203,6 +212,11 @@
         <article class="bg-white p-6 rounded-xl shadow mb-5 border-l-4 border-green-700">
 
             <div class="flex flex-wrap justify-between items-center gap-2">
+                {% if item.is_demo %}
+                <span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                    Exemplo demonstrativo
+                </span>
+                {% endif %}
                 <span class="inline-block bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold uppercase">
                     {% if item.categoria == "financeiro" %}💰{% elif item.categoria == "maquinario" %}🚜{% elif item.categoria == "implemento" %}🛠️{% elif item.categoria == "equipamento" %}⚙️{% else %}📄{% endif %}
                     {{ item.get_categoria_display }}
@@ -282,7 +296,7 @@
 
     {% include 'institucional/partials/assistente.html' %}
 
-    <script src="{% static 'institucional/js/script.js' %}?v=6"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=10"></script>
 
 </body>
 </html>

@@ -11,7 +11,7 @@ Este guia explica como consultar o portal público e como a equipe autorizada pu
 5. Para abrir o portal no celular, leia o QR Code com a câmera do aparelho.
 6. O assistente digital ajuda com perguntas frequentes e atalhos de navegação. Ele usa respostas locais predefinidas; não é uma IA generativa e não envia mensagens a serviços externos.
 
-Os cartões marcados como **Exemplo demonstrativo** são apenas uma prévia de como os conteúdos podem aparecer. Não representam projetos, publicações, valores ou documentos oficiais da associação.
+O comando `python manage.py load_demo_content` pode carregar textos e fotografias marcados no banco como **Exemplo demonstrativo** (`is_demo`). Eles servem apenas como prévia: não representam iniciativas, notícias, oportunidades ou atividades oficiais, não entram nos indicadores ou nas exportações e não são apresentados pelo assistente como informações oficiais. Quando a equipe publica conteúdo real em uma seção, os exemplos daquela seção deixam de aparecer ao público. A equipe autorizada gerencia somente os registros oficiais pela área de gestão.
 
 ## Solicitar acesso para a equipe
 

@@ -50,7 +50,7 @@ if (
         welcomeMessage.textContent =
             managerSummary
                 ? `${greeting}! Posso resumir os cadastros, ajudar com publicações e abrir os atalhos da gestão.`
-                : `${greeting}! Posso ajudar você a encontrar publicações, projetos e informações sobre o portal.`;
+                : `${greeting}! Seja bem-vindo(a) ao portal da APRAFAP. Este atendimento é demonstrativo e pode orientar sobre as áreas públicas do site.`;
     }
 
     let waitingForSignupChoice = false;
@@ -127,13 +127,19 @@ if (
         }
 
         const asksToManage = /cadastr|editar|gerenciar|publicar|rascunho|painel/.test(normalized);
-        const asksAboutProjects = /projeto|acao|atividade|evento/.test(normalized);
+        const asksAboutProjects =
+            /\bprojet\w*|\b(?:acao|acoes|atividade|atividades|evento|eventos)\b/.test(normalized);
         const asksAboutPublications = /publicac|document|recurso|contas|financeir/.test(normalized);
         const asksAboutNews = /noticia|comunicad|reuniao/.test(normalized);
-        const asksAboutOpportunities = /oportunidade|curso|capacitac|edital|chamada publica|programa de incentivo/.test(normalized);
+        const asksAboutOpportunities =
+            /oportunidade|curso|capacitac|edital|editais|chamada publica|programa de incentivo/.test(normalized);
         const asksAboutGallery = /galeria|foto|fotografia|imagem/.test(normalized);
         const asksAboutSummary = /resum|indicador|grafic|dashboard/.test(normalized);
         const asksForRecommendation = /proximo passo|sugest|recomend|orientac|como melhorar|o que devo fazer/.test(normalized);
+        const asksAboutAssociationBenefits = /benefici/.test(normalized);
+        const asksAboutMembership =
+            /participar.*(?:aprafap|associac)|como.*filiar|filiacao/.test(normalized);
+        const asksAboutContact = /contato|telefone|whatsapp|email|e mail|falar com/.test(normalized);
 
         if (asksAboutSummary || asksForRecommendation) {
             if (managerSummary) {
@@ -210,6 +216,36 @@ if (
 
         waitingForSignupChoice = false;
 
+        if (asksAboutAssociationBenefits) {
+            return respond(
+                "Resposta demonstrativa: participar de uma associação pode favorecer a organização dos produtores, a troca de conhecimentos, a participação em capacitações e a divulgação de oportunidades e ações coletivas. Os benefícios, critérios de filiação e serviços específicos da APRAFAP precisam ser confirmados com a própria associação; essas informações não estão cadastradas no portal.",
+                {
+                    href: assistant.dataset.aboutUrl,
+                    label: "Conhecer a APRAFAP",
+                },
+            );
+        }
+
+        if (asksAboutMembership) {
+            return respond(
+                "Este portal não tem um formulário de filiação nem critérios oficiais cadastrados. Consulte a equipe da APRAFAP para saber como participar; não vou presumir requisitos ou contatos.",
+                {
+                    href: assistant.dataset.aboutUrl,
+                    label: "Conhecer a APRAFAP",
+                },
+            );
+        }
+
+        if (asksAboutContact) {
+            return respond(
+                "Não há telefone, WhatsApp ou e-mail oficial cadastrado neste portal. Para evitar informar um contato incorreto, confirme os canais diretamente com a APRAFAP.",
+                {
+                    href: assistant.dataset.aboutUrl,
+                    label: "Ver informações institucionais",
+                },
+            );
+        }
+
         if (asksToManage && asksAboutProjects) {
             return respond(
                 "A equipe autorizada pode cadastrar ou editar projetos, atividades e eventos na área de gestão. O acesso exige login.",
@@ -253,10 +289,12 @@ if (
             }
             const actions = news.map((item, index) => ({
                 href: item.url,
-                label: `Abrir notícia ${index + 1}`,
+                label: item.isDemo
+                    ? `Ver exemplo de notícia ${index + 1}`
+                    : `Abrir notícia ${index + 1}`,
             }));
             const details = news.length
-                ? `Notícias e comunicados publicados:\n${news.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
+                ? `${news.every((item) => item.isDemo) ? "Exemplos demonstrativos — não são notícias oficiais:\n" : "Notícias e comunicados publicados:\n"}${news.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
                 : "Não há notícias ou comunicados publicados no momento.";
             return respond(
                 details,
@@ -280,10 +318,12 @@ if (
             }
             const actions = opportunities.map((item, index) => ({
                 href: item.url,
-                label: `Ver oportunidade ${index + 1}`,
+                label: item.isDemo
+                    ? `Ver exemplo de oportunidade ${index + 1}`
+                    : `Ver oportunidade ${index + 1}`,
             }));
             const details = opportunities.length
-                ? `Oportunidades publicadas:\n${opportunities.map((item) => `${item.title}${item.deadline ? ` — prazo: ${item.deadline}` : ""}: ${item.summary}`).join("\n")}`
+                ? `${opportunities.every((item) => item.isDemo) ? "Exemplos demonstrativos — não há edital ou inscrição oficial confirmada:\n" : "Oportunidades publicadas:\n"}${opportunities.map((item) => `${item.title}${item.deadline ? ` — prazo: ${item.deadline}` : ""}: ${item.summary}`).join("\n")}`
                 : "Não há oportunidades publicadas com prazo vigente no momento.";
             return respond(
                 details,
@@ -297,11 +337,11 @@ if (
                 ? assistantPublicItems.gallery
                 : [];
             const galleryDetails = gallery.length
-                ? `Fotos publicadas na galeria:\n${gallery.map((item) => item.title).join("\n")}`
+                ? `${gallery.every((item) => item.isDemo) ? "Imagens demonstrativas — não representam atividades oficiais:\n" : "Fotos publicadas na galeria:\n"}${gallery.map((item) => item.title).join("\n")}`
                 : "A galeria exibe fotografias autorizadas cadastradas pela associação.";
             return respond(
                 assistantPublicItems && assistantPublicItems.galleryCount
-                    ? `${galleryDetails}\nTotal publicado: ${assistantPublicItems.galleryCount}.`
+                    ? `${galleryDetails}\n${assistantPublicItems.galleryIsDemo ? "Imagens de exemplo: " : "Total publicado: "}${assistantPublicItems.galleryCount}.`
                     : galleryDetails,
                 {
                     href: assistant.dataset.galleryUrl,
@@ -326,10 +366,12 @@ if (
                 : [];
             const actions = publications.map((item, index) => ({
                 href: item.url,
-                label: `Abrir publicação ${index + 1}`,
+                label: item.isDemo
+                    ? `Ver exemplo de publicação ${index + 1}`
+                    : `Abrir publicação ${index + 1}`,
             }));
             const details = publications.length
-                ? `Publicações recentes no portal:\n${publications.map((item) => `${item.title} — ${item.category}`).join("\n")}`
+                ? `${publications.every((item) => item.isDemo) ? "Exemplos demonstrativos — não são documentos oficiais:\n" : "Publicações recentes no portal:\n"}${publications.map((item) => `${item.title} — ${item.category}`).join("\n")}`
                 : "Você pode pesquisar as publicações, filtrar por categoria e abrir os documentos disponíveis no Portal da Transparência.";
             return respond(
                 details,
@@ -347,10 +389,12 @@ if (
                 : [];
             const actions = projects.map((item, index) => ({
                 href: item.url,
-                label: `Abrir iniciativa ${index + 1}`,
+                label: item.isDemo
+                    ? `Ver exemplo de iniciativa ${index + 1}`
+                    : `Abrir iniciativa ${index + 1}`,
             }));
             const details = projects.length
-                ? `Projetos e ações publicados:\n${projects.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
+                ? `${projects.every((item) => item.isDemo) ? "Exemplos demonstrativos — não representam projetos oficiais:\n" : "Projetos e ações publicados:\n"}${projects.map((item) => `${item.title}: ${item.summary}`).join("\n")}`
                 : "Os projetos, atividades e eventos publicados pela associação ficam na página inicial.";
             return respond(
                 details,

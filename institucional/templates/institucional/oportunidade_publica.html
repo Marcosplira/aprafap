@@ -24,6 +24,11 @@
         </a>
         <article class="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             <div class="border-b border-green-100 bg-gradient-to-r from-green-50 to-white p-8 sm:p-10">
+                {% if oportunidade.is_demo %}
+                <span class="mb-3 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                    Exemplo demonstrativo · não há inscrição oficial
+                </span>
+                {% endif %}
                 <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                     {{ oportunidade.get_categoria_display }}
                 </span>
@@ -49,7 +54,11 @@
                 </a>
                 {% endif %}
                 <p class="border-t border-gray-100 pt-5 text-sm text-gray-500">
+                    {% if oportunidade.is_demo %}
+                    Exemplo ilustrativo; não há programa, inscrição ou prazo confirmado pela APRAFAP.
+                    {% else %}
                     Verifique as condições e os prazos diretamente com a organização responsável pela oportunidade.
+                    {% endif %}
                 </p>
             </div>
         </article>

@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -264,8 +265,167 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(indicators['publicacoes'], 2)
         self.assertContains(response, 'Comunicado publicado')
         self.assertNotContains(response, 'Comunicado em rascunho')
+        self.assertNotContains(response, 'Exemplo demonstrativo · Comunicado')
         self.assertContains(response, 'Edital com prazo vigente')
         self.assertNotContains(response, 'Edital encerrado')
+        self.assertNotContains(
+            response,
+            'Exemplo demonstrativo · Programa de incentivo',
+        )
+
+    def test_demo_content_command_seeds_labeled_records_without_counting_them(self):
+        ProjetoAcao.objects.all().delete()
+        Noticia.objects.all().delete()
+        Oportunidade.objects.all().delete()
+        PublicacaoTransparencia.objects.all().delete()
+        FotoGaleria.objects.all().delete()
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                call_command('load_demo_content')
+                call_command('load_demo_content')
+
+                self.assertEqual(
+                    ProjetoAcao.objects.filter(is_demo=True).count(),
+                    1,
+                )
+                self.assertEqual(Noticia.objects.filter(is_demo=True).count(), 2)
+                self.assertEqual(
+                    Oportunidade.objects.filter(is_demo=True).count(),
+                    1,
+                )
+                self.assertEqual(
+                    PublicacaoTransparencia.objects.filter(
+                        is_demo=True,
+                    ).count(),
+                    3,
+                )
+                self.assertEqual(
+                    FotoGaleria.objects.filter(is_demo=True).count(),
+                    4,
+                )
+
+                homepage = self.client.get('/')
+                transparency = self.client.get(reverse('transparencia'))
+                spreadsheet = self.client.get(
+                    reverse('transparencia_exportar')
+                )
+
+                self.assertContains(homepage, 'Fortalecimento da produção rural')
+                self.assertContains(
+                    homepage,
+                    'Exemplo demonstrativo',
+                )
+                self.assertContains(homepage, 'Capacitação e troca de conhecimentos')
+                self.assertContains(homepage, 'Prazo: consulte publicação oficial')
+                self.assertContains(
+                    homepage,
+                    'Documento demonstrativo',
+                )
+                self.assertEqual(
+                    homepage.context['indicadores_publicos']['projetos'],
+                    0,
+                )
+                self.assertEqual(
+                    homepage.context['indicadores_publicos']['noticias'],
+                    0,
+                )
+                self.assertEqual(
+                    transparency.context['dashboard']['total_publicacoes'],
+                    0,
+                )
+                self.assertContains(
+                    transparency,
+                    'não entram nos indicadores nem na planilha exportada',
+                )
+                self.assertNotContains(
+                    spreadsheet,
+                    'Relatório demonstrativo',
+                )
+
+                for foto in FotoGaleria.objects.filter(is_demo=True):
+                    image_response = self.client.get(
+                        reverse('imagem_galeria', args=[foto.pk])
+                    )
+                    self.assertEqual(image_response.status_code, 200)
+                    image_response.close()
+
+    def test_real_publication_replaces_demo_examples_and_stays_exportable(self):
+        ProjetoAcao.objects.all().delete()
+        Noticia.objects.all().delete()
+        Oportunidade.objects.all().delete()
+        PublicacaoTransparencia.objects.all().delete()
+        FotoGaleria.objects.all().delete()
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                call_command('load_demo_content')
+                Noticia.objects.create(
+                    titulo='Notícia oficial cadastrada',
+                    categoria='institucional',
+                    resumo='Informação confirmada pela associação.',
+                    conteudo='Conteúdo institucional oficial.',
+                    publicado=True,
+                )
+                PublicacaoTransparencia.objects.create(
+                    titulo='Relatório oficial',
+                    categoria='institucional',
+                    descricao='Documento oficial conferido.',
+                    publicado=True,
+                )
+
+                homepage = self.client.get('/')
+                transparency = self.client.get(reverse('transparencia'))
+                spreadsheet = self.client.get(
+                    reverse('transparencia_exportar')
+                )
+                demo_project = ProjetoAcao.objects.get(is_demo=True)
+
+                self.assertContains(homepage, 'Notícia oficial cadastrada')
+                self.assertNotContains(
+                    homepage,
+                    'APRAFAP reforça a importância da participação',
+                )
+                self.assertContains(transparency, 'Relatório oficial')
+                self.assertNotContains(
+                    transparency,
+                    'Prestação de contas demonstrativa',
+                )
+                self.assertContains(spreadsheet, 'Relatório oficial')
+                self.assertNotContains(
+                    spreadsheet,
+                    'Prestação de contas demonstrativa',
+                )
+                self.assertEqual(
+                    transparency.context['dashboard']['total_publicacoes'],
+                    1,
+                )
+                self.assertEqual(
+                    self.client.get(
+                        reverse('projeto_qrcode', args=[demo_project.pk])
+                    ).status_code,
+                    404,
+                )
+                staff_user = get_user_model().objects.create_user(
+                    username='equipe-sem-demo',
+                    password='senha-de-teste',
+                    is_staff=True,
+                )
+                self.client.force_login(staff_user)
+                management = self.client.get(reverse('gestao_inicio'))
+                self.assertEqual(management.status_code, 200)
+                self.assertEqual(
+                    management.context['dashboard']['publicacoes'],
+                    1,
+                )
+                self.assertEqual(
+                    management.context['dashboard']['projetos_acoes'],
+                    0,
+                )
+                self.assertNotContains(
+                    management,
+                    'Relatório demonstrativo de atividades da associação',
+                )
 
     def test_published_news_and_opportunities_have_public_details(self):
         news = Noticia.objects.create(
@@ -397,7 +557,14 @@ class TransparenciaDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Como funciona o portal')
         self.assertContains(response, 'Exemplo demonstrativo')
-        self.assertContains(response, 'não representa uma iniciativa real da APRAFAP')
+        self.assertContains(response, 'não representa projeto oficial cadastrado pela APRAFAP')
+        self.assertContains(response, 'Fortalecimento da produção rural')
+        self.assertContains(response, 'APRAFAP reforça a importância da participação')
+        self.assertContains(response, 'Programa de incentivo à agricultura familiar')
+        self.assertContains(response, 'galeria-agricultura-familiar.jpeg')
+        self.assertContains(response, 'galeria-capacitacao-rural.jpeg')
+        self.assertContains(response, 'galeria-reuniao-produtores.jpeg')
+        self.assertContains(response, 'galeria-desenvolvimento-rural.jpeg')
         self.assertContains(response, 'não é um documento ou registro oficial')
 
     def test_transparency_page_links_to_restricted_publication_form(self):

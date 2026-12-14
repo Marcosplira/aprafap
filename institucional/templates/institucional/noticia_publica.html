@@ -30,10 +30,15 @@
             {% endif %}
             <div class="p-8 sm:p-10">
                 <div class="flex flex-wrap items-center gap-3">
+                    {% if noticia.is_demo %}
+                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                        Exemplo demonstrativo · não é comunicado oficial
+                    </span>
+                    {% endif %}
                     <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                         {{ noticia.get_categoria_display }}
                     </span>
-                    {% if noticia.publicado_em %}
+                    {% if noticia.publicado_em and not noticia.is_demo %}
                     <time datetime="{{ noticia.publicado_em|date:'Y-m-d' }}" class="text-sm text-gray-500">
                         {{ noticia.publicado_em|date:"d/m/Y" }}
                     </time>
@@ -44,6 +49,7 @@
                 </h1>
                 <p class="mt-4 text-lg leading-relaxed text-gray-700">{{ noticia.resumo }}</p>
                 <div class="mt-7 whitespace-pre-line leading-relaxed text-gray-700">{{ noticia.conteudo }}</div>
+                {% if not noticia.is_demo %}
                 <div class="mt-8 border-t border-gray-100 pt-5">
                     <a href="https://wa.me/?text={{ whatsapp_text|urlencode }}"
                        target="_blank"
@@ -53,6 +59,11 @@
                         <span aria-hidden="true">↗</span>
                     </a>
                 </div>
+                {% else %}
+                <p class="mt-8 border-t border-amber-100 pt-5 text-sm font-semibold text-amber-900">
+                    Conteúdo de demonstração; não representa notícia ou comunicado oficial.
+                </p>
+                {% endif %}
             </div>
         </article>
     </main>

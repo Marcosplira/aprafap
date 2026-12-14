@@ -142,7 +142,7 @@
                     </article>
                 </div>
                 <p class="mt-3 text-center text-xs text-gray-500">
-                    Os números refletem apenas dados publicados; não há contagem de associados porque esse cadastro não faz parte do portal.
+                    Os números refletem somente registros oficiais; exemplos demonstrativos não são contabilizados. O portal não possui cadastro de associados.
                 </p>
             </div>
         </section>
@@ -178,7 +178,7 @@
                         Como funciona o portal
                     </h2>
                     <p class="mt-4 leading-relaxed text-gray-700">
-                        Este portal reúne informações institucionais, projetos e ações, notícias, oportunidades, fotos autorizadas e transparência. Os conteúdos oficiais só aparecem depois de cadastrados e publicados pela equipe autorizada.
+                        Este portal reúne informações institucionais, projetos e ações, notícias, oportunidades, galeria e transparência. Conteúdos oficiais aparecem após revisão e publicação pela equipe; exemplos demonstrativos são identificados separadamente.
                     </p>
                 </div>
 
@@ -341,7 +341,7 @@
                             Projetos e ações
                         </h2>
                         <p class="mt-2 max-w-2xl text-gray-600">
-                            Iniciativas, atividades e eventos divulgados pela APRAFAP.
+                            Projetos, atividades e eventos cadastrados pela equipe; exemplos demonstrativos estão identificados.
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
@@ -361,10 +361,24 @@
 
                 <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {% for projeto in projetos_acoes %}
-                    <article id="projeto-{{ projeto.pk }}" class="scroll-mt-24 bg-white p-8 rounded-xl shadow">
+                    <article id="projeto-{{ projeto.pk }}" class="scroll-mt-24 rounded-xl bg-white shadow {% if projeto.is_demo and projeto.imagem %}overflow-hidden p-0 md:col-span-2 md:grid md:grid-cols-2 lg:col-span-3{% else %}p-8{% endif %}">
+                        {% if projeto.is_demo and projeto.imagem %}
+                        <img src="{{ projeto.imagem.url }}"
+                             alt="Imagem demonstrativa de agricultores trabalhando em uma horta familiar"
+                             loading="lazy"
+                             class="h-full min-h-52 w-full object-cover md:min-h-80">
+                        <div class="p-6 md:p-8">
+                        {% else %}
+                        <div>
+                        {% endif %}
                         <div class="text-4xl mb-4" aria-hidden="true">
                             {% if projeto.tipo == "projeto" %}📌{% elif projeto.tipo == "atividade" %}🤝{% else %}📅{% endif %}
                         </div>
+                        {% if projeto.is_demo %}
+                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                            Exemplo demonstrativo
+                        </span>
+                        {% endif %}
                         <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                             {{ projeto.get_tipo_display }}
                         </span>
@@ -380,25 +394,35 @@
                            class="mt-5 inline-flex font-semibold text-green-800 hover:underline">
                             Ver detalhes <span aria-hidden="true" class="ml-1">→</span>
                         </a>
+                        </div>
                     </article>
                     {% empty %}
-                    <article class="bg-white p-8 rounded-xl shadow">
-                        <div class="text-4xl mb-4" aria-hidden="true">🌱</div>
-                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
-                            Exemplo demonstrativo
-                        </span>
-                        <h3 class="text-xl font-bold mb-3 mt-4 text-gray-900">
-                            Exemplo: projeto de apoio à produção rural
-                        </h3>
-                        <p class="text-gray-600 leading-relaxed">
-                            Aqui será exibido o resumo de um projeto ou ação cadastrado pela equipe.
-                        </p>
-                        <p class="mt-4 text-xs font-semibold text-amber-900">
-                            Conteúdo ilustrativo; não representa uma iniciativa real da APRAFAP.
-                        </p>
-                        <p class="mt-3 text-sm text-gray-600">
-                            Os projetos e as ações oficiais aparecerão aqui quando forem publicados.
-                        </p>
+                    <article class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm md:col-span-2 md:grid md:grid-cols-2 lg:col-span-3">
+                        <img src="{% static 'institucional/images/demonstracao/projeto-producao-rural.jpeg' %}"
+                             alt="Agricultores trabalhando juntos em uma horta familiar"
+                             loading="lazy"
+                             class="h-52 w-full object-cover md:h-full md:min-h-80">
+                        <div class="p-6">
+                            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                Exemplo demonstrativo
+                            </span>
+                            <h3 class="mt-4 text-xl font-bold text-gray-900">
+                                Fortalecimento da produção rural
+                            </h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                                Iniciativa ilustrativa voltada ao fortalecimento da produção rural, ao incentivo à agricultura familiar e à melhoria das condições de trabalho dos produtores.
+                            </p>
+                            <h4 class="mt-4 font-bold text-green-950">Objetivos ilustrativos</h4>
+                            <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-gray-600">
+                                <li>Incentivar a produção agrícola.</li>
+                                <li>Apoiar agricultores familiares.</li>
+                                <li>Promover capacitações e orientações.</li>
+                                <li>Fortalecer a economia rural.</li>
+                            </ul>
+                            <p class="mt-4 text-xs font-semibold text-amber-900">
+                                Exemplo visual; não representa projeto oficial cadastrado pela APRAFAP.
+                            </p>
+                        </div>
                     </article>
                     {% endfor %}
                 </div>
@@ -412,7 +436,7 @@
                         <span class="text-sm font-bold uppercase tracking-wider text-green-700">Informação da associação</span>
                         <h2 class="mt-2 text-3xl font-bold text-green-950">Notícias e comunicados</h2>
                         <p class="mt-2 max-w-2xl text-gray-600">
-                            Avisos, reuniões, eventos e capacitações divulgados oficialmente pela APRAFAP.
+                            Exemplos de avisos, reuniões, eventos e capacitações, além dos conteúdos oficiais publicados pela equipe.
                         </p>
                     </div>
                 </div>
@@ -430,7 +454,12 @@
                                 <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                                     {{ noticia.get_categoria_display }}
                                 </span>
-                                {% if noticia.publicado_em %}
+                                {% if noticia.is_demo %}
+                                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                    Exemplo demonstrativo
+                                </span>
+                                {% endif %}
+                                {% if noticia.publicado_em and not noticia.is_demo %}
                                 <time datetime="{{ noticia.publicado_em|date:'Y-m-d' }}" class="text-xs text-gray-500">
                                     {{ noticia.publicado_em|date:"d/m/Y" }}
                                 </time>
@@ -443,22 +472,49 @@
                                    class="font-bold text-green-800 hover:underline">
                                     Ler notícia →
                                 </a>
+                                {% if not noticia.is_demo %}
                                 <a href="https://wa.me/?text={{ noticia.titulo|urlencode }}%20{{ request.build_absolute_uri }}{% url 'noticia_publica' noticia.pk %}"
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    class="text-sm font-semibold text-green-700 hover:underline">
                                     Compartilhar no WhatsApp
                                 </a>
+                                {% endif %}
                             </div>
                         </div>
                     </article>
                     {% empty %}
-                    <div class="rounded-xl border border-dashed border-green-300 bg-green-50 p-8 text-center md:col-span-2 lg:col-span-3">
-                        <h3 class="font-bold text-green-950">Notícias e comunicados aparecerão aqui</h3>
-                        <p class="mt-2 text-sm text-gray-600">
-                            A equipe publicará avisos e informações confirmadas da associação.
+                    <article class="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                            Exemplo demonstrativo · Comunicado
+                        </span>
+                        <h3 class="mt-4 text-lg font-bold text-green-950">
+                            APRAFAP reforça a importância da participação dos agricultores familiares
+                        </h3>
+                        <p class="mt-2 text-sm leading-relaxed text-gray-700">
+                            A participação dos produtores rurais nas atividades da associação é fundamental para fortalecer a agricultura familiar e ampliar as oportunidades de desenvolvimento no município de Picuí.
                         </p>
-                    </div>
+                        <p class="mt-4 text-xs font-semibold text-amber-900">
+                            Texto ilustrativo; não é notícia ou comunicado oficial.
+                        </p>
+                    </article>
+                    <article class="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                            Exemplo demonstrativo · Capacitação
+                        </span>
+                        <h3 class="mt-4 text-lg font-bold text-green-950">
+                            Capacitação e troca de conhecimentos no campo
+                        </h3>
+                        <p class="mt-2 text-sm leading-relaxed text-gray-700">
+                            A formação dos agricultores contribui para melhorar as práticas de produção, incentivar novas oportunidades e fortalecer o trabalho coletivo.
+                        </p>
+                        <p class="mt-4 text-xs font-semibold text-amber-900">
+                            Texto ilustrativo; não anuncia uma atividade confirmada.
+                        </p>
+                    </article>
+                    <p class="rounded-xl border border-dashed border-green-300 bg-green-50 p-6 text-sm text-gray-600 md:col-span-2 lg:col-span-1">
+                        As notícias oficiais aparecerão aqui quando forem cadastradas e publicadas pela equipe autorizada.
+                    </p>
                     {% endfor %}
                 </div>
             </div>
@@ -470,7 +526,7 @@
                     <span class="text-sm font-bold uppercase tracking-wider text-green-700">Para agricultores e famílias rurais</span>
                     <h2 class="mt-2 text-3xl font-bold text-green-950">Oportunidades</h2>
                     <p class="mt-2 max-w-2xl text-gray-600">
-                        Cursos, programas, editais, chamadas públicas e eventos cadastrados pela associação.
+                        Exemplos e oportunidades oficiais, como cursos, programas, editais e chamadas públicas.
                     </p>
                 </div>
                 <div class="grid gap-5 md:grid-cols-2">
@@ -480,12 +536,19 @@
                             <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase text-blue-800">
                                 {{ oportunidade.get_categoria_display }}
                             </span>
+                            {% if oportunidade.is_demo %}
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                Exemplo demonstrativo
+                            </span>
+                            {% endif %}
                             {% if oportunidade.prazo %}
                             <time datetime="{{ oportunidade.prazo|date:'Y-m-d' }}" class="text-sm font-semibold text-gray-600">
                                 Prazo: {{ oportunidade.prazo|date:"d/m/Y" }}
                             </time>
                             {% else %}
-                            <span class="text-sm text-gray-500">Prazo não informado</span>
+                            <span class="text-sm text-gray-500">
+                                {% if oportunidade.is_demo %}Prazo: consulte publicação oficial{% else %}Prazo não informado{% endif %}
+                            </span>
                             {% endif %}
                         </div>
                         <h3 class="mt-4 text-xl font-bold text-green-950">{{ oportunidade.titulo }}</h3>
@@ -496,12 +559,31 @@
                         </a>
                     </article>
                     {% empty %}
-                    <div class="rounded-xl border border-dashed border-green-300 bg-white p-8 text-center md:col-span-2">
-                        <h3 class="font-bold text-green-950">Ainda não há oportunidades publicadas</h3>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Consulte esta área novamente para ver cursos, editais e atividades confirmados.
+                    <article class="rounded-xl border border-amber-200 bg-white p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                Exemplo demonstrativo · Programa de incentivo
+                            </span>
+                            <span class="text-sm font-semibold text-gray-600">
+                                Prazo: consulte publicação oficial
+                            </span>
+                        </div>
+                        <h3 class="mt-4 text-xl font-bold text-green-950">
+                            Programa de incentivo à agricultura familiar
+                        </h3>
+                        <p class="mt-2 leading-relaxed text-gray-700">
+                            Exemplo de oportunidade para divulgação de programas, editais, chamadas públicas e iniciativas de apoio ao setor rural.
                         </p>
-                    </div>
+                        <p class="mt-3 text-sm text-gray-700">
+                            <strong>Público-alvo:</strong> agricultores familiares e produtores rurais.
+                        </p>
+                        <p class="mt-4 text-xs font-semibold text-amber-900">
+                            Exemplo ilustrativo; não há inscrição ou prazo confirmado.
+                        </p>
+                    </article>
+                    <p class="rounded-xl border border-dashed border-green-300 bg-white p-6 text-sm text-gray-600">
+                        Oportunidades oficiais serão exibidas após cadastro e publicação pela equipe.
+                    </p>
                     {% endfor %}
                 </div>
                 <p class="mt-5 text-xs text-gray-500">
@@ -513,10 +595,10 @@
         <section id="galeria" class="scroll-mt-24 bg-white px-6 py-16">
             <div class="mx-auto max-w-6xl">
                 <div class="mb-8">
-                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">Registros autorizados</span>
+                    <span class="text-sm font-bold uppercase tracking-wider text-green-700">Galeria de atividades</span>
                     <h2 class="mt-2 text-3xl font-bold text-green-950">Galeria de atividades</h2>
                     <p class="mt-2 text-gray-600">
-                        Fotografias de atividades e eventos divulgadas pela associação.
+                        Exemplos visuais identificados e fotografias oficiais autorizadas para divulgação.
                     </p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -530,20 +612,68 @@
                             <span class="text-xs font-bold uppercase tracking-wide text-green-700">
                                 {{ foto.get_categoria_display }}
                             </span>
+                            {% if foto.is_demo %}
+                            <span class="ml-2 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold uppercase text-amber-900">
+                                Exemplo demonstrativo
+                            </span>
+                            {% endif %}
                             <h3 class="mt-1 font-bold text-green-950">{{ foto.titulo }}</h3>
                             {% if foto.legenda %}<p class="mt-1 text-sm text-gray-600">{{ foto.legenda }}</p>{% endif %}
+                            {% if not foto.is_demo %}
                             <time datetime="{{ foto.data_registro|date:'Y-m-d' }}" class="mt-2 block text-xs text-gray-500">
                                 {{ foto.data_registro|date:"d/m/Y" }}
                             </time>
+                            {% endif %}
                         </figcaption>
                     </figure>
                     {% empty %}
-                    <div class="rounded-xl border border-dashed border-green-300 bg-green-50 p-8 text-center sm:col-span-2 lg:col-span-3">
-                        <h3 class="font-bold text-green-950">A galeria receberá fotos autorizadas</h3>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Nenhuma foto foi publicada. A equipe poderá adicionar registros quando houver imagens aprovadas para divulgação.
-                        </p>
-                    </div>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-agricultura-familiar.jpeg' %}"
+                             alt="Família trabalhando em uma horta"
+                             loading="lazy"
+                             class="h-60 w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Atividade</span>
+                            <h3 class="mt-1 font-bold text-green-950">Agricultura familiar</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de atividade no campo.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-capacitacao-rural.jpeg' %}"
+                             alt="Agricultores participando de uma atividade formativa"
+                             loading="lazy"
+                             class="h-60 w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Capacitação</span>
+                            <h3 class="mt-1 font-bold text-green-950">Capacitação rural</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de encontro formativo.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-reuniao-produtores.jpeg' %}"
+                             alt="Grupo reunido durante uma atividade de formação rural"
+                             loading="lazy"
+                             class="h-60 w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Reunião</span>
+                            <h3 class="mt-1 font-bold text-green-950">Reunião de produtores</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de reunião associativa.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+                        <img src="{% static 'institucional/images/demonstracao/galeria-desenvolvimento-rural.jpeg' %}"
+                             alt="Trator trabalhando em uma área rural"
+                             loading="lazy"
+                             class="h-60 w-full object-cover">
+                        <figcaption class="p-4">
+                            <span class="text-xs font-bold uppercase tracking-wide text-amber-800">Exemplo demonstrativo · Desenvolvimento rural</span>
+                            <h3 class="mt-1 font-bold text-green-950">Desenvolvimento rural</h3>
+                            <p class="mt-1 text-sm text-gray-600">Exemplo visual de atividade agrícola.</p>
+                        </figcaption>
+                    </figure>
+                    <p class="rounded-xl border border-dashed border-green-300 bg-green-50 p-6 text-sm text-gray-600 sm:col-span-2 lg:col-span-1">
+                        As fotos são exemplos visuais. A galeria oficial será preenchida com registros cadastrados pela equipe.
+                    </p>
                     {% endfor %}
                 </div>
             </div>
@@ -561,7 +691,7 @@
                             Publicações recentes
                         </h2>
                         <p class="mt-2 text-gray-600">
-                            Acompanhe os registros divulgados pela associação.
+                            Consulte publicações oficiais ou veja exemplos demonstrativos identificados.
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
@@ -583,12 +713,19 @@
                     {% for item in ultimas_publicacoes %}
                     <article class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                         <div class="flex items-center justify-between gap-3">
+                            {% if item.is_demo %}
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                                Documento demonstrativo
+                            </span>
+                            {% endif %}
                             <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-800">
                                 {{ item.get_categoria_display }}
                             </span>
+                            {% if not item.is_demo %}
                             <time class="text-xs text-gray-500" datetime="{{ item.data_publicacao|date:'Y-m-d' }}">
                                 {{ item.data_publicacao|date:"d/m/Y" }}
                             </time>
+                            {% endif %}
                         </div>
                         <h3 class="mt-4 text-lg font-bold text-gray-900">{{ item.titulo }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-gray-600">
@@ -596,7 +733,8 @@
                         </p>
                         <a href="{% url 'transparencia' %}"
                            class="mt-5 inline-flex font-semibold text-green-800 hover:text-green-950">
-                            Consultar no portal <span aria-hidden="true" class="ml-1">→</span>
+                            {% if item.is_demo %}Ver exemplo na transparência{% else %}Consultar no portal{% endif %}
+                            <span aria-hidden="true" class="ml-1">→</span>
                         </a>
                     </article>
                     {% empty %}
@@ -710,7 +848,7 @@
     {{ assistant_public_items|json_script:"assistant-public-items" }}
     {% include 'institucional/partials/assistente.html' %}
 
-    <script src="{% static 'institucional/js/script.js' %}?v=7"></script>
+    <script src="{% static 'institucional/js/script.js' %}?v=10"></script>
 
 </body>
 

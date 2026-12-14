@@ -96,6 +96,11 @@ class ProjetoAcao(models.Model):
     data_inicio = models.DateField(blank=True, null=True)
     data_fim = models.DateField(blank=True, null=True)
     publicado = models.BooleanField(default=False)
+    is_demo = models.BooleanField(
+        'Conteúdo demonstrativo',
+        default=False,
+        editable=False,
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -132,6 +137,11 @@ class Noticia(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
     publicado_em = models.DateTimeField(blank=True, null=True, editable=False)
     publicado = models.BooleanField(default=False)
+    is_demo = models.BooleanField(
+        'Conteúdo demonstrativo',
+        default=False,
+        editable=False,
+    )
 
     class Meta:
         ordering = ['-publicado_em', '-criado_em']
@@ -173,6 +183,11 @@ class Oportunidade(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
     publicado_em = models.DateTimeField(blank=True, null=True, editable=False)
     publicado = models.BooleanField(default=False)
+    is_demo = models.BooleanField(
+        'Conteúdo demonstrativo',
+        default=False,
+        editable=False,
+    )
 
     class Meta:
         ordering = ['prazo', '-criado_em']
@@ -213,6 +228,11 @@ class FotoGaleria(models.Model):
     data_registro = models.DateField(default=timezone.localdate)
     criado_em = models.DateTimeField(auto_now_add=True)
     publicado = models.BooleanField(default=False)
+    is_demo = models.BooleanField(
+        'Conteúdo demonstrativo',
+        default=False,
+        editable=False,
+    )
 
     class Meta:
         ordering = ['-data_registro', '-criado_em']
@@ -226,6 +246,7 @@ class FotoGaleria(models.Model):
 class PublicacaoTransparencia(models.Model):
 
     CATEGORIAS = [
+        ('institucional', 'Documentos institucionais'),
         ('financeiro', 'Recursos financeiros'),
         ('maquinario', 'Maquinários agrícolas'),
         ('implemento', 'Implementos agrícolas'),
@@ -270,6 +291,11 @@ class PublicacaoTransparencia(models.Model):
     )
 
     publicado = models.BooleanField(default=False)
+    is_demo = models.BooleanField(
+        'Conteúdo demonstrativo',
+        default=False,
+        editable=False,
+    )
 
     class Meta:
         ordering = ['-data_publicacao']

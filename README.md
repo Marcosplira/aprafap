@@ -206,7 +206,17 @@ uv sync
 uv run python manage.py migrate
 ```
 
-### 4. Criar uma conta para a equipe
+### 4. Carregar exemplos demonstrativos (opcional)
+
+Para apresentar o portal com conteúdo de exemplo, execute:
+
+```bash
+uv run python manage.py load_demo_content
+```
+
+O comando é idempotente e cadastra textos e imagens marcados como demonstrativos (`is_demo`). Esses exemplos não entram nos indicadores, relatórios CSV ou no painel operacional. Quando houver conteúdo oficial publicado na mesma seção, os exemplos daquela seção deixam de aparecer ao público. Confira e mantenha essa identificação ao apresentar o site.
+
+### 5. Criar uma conta para a equipe
 
 ```bash
 uv run python manage.py createsuperuser
@@ -216,13 +226,13 @@ No ambiente local, essa conta pode acessar a área de gestão em `http://127.0.0
 
 Pessoas da equipe também podem solicitar uma conta pela tela de login. A solicitação não ativa a conta; um superadministrador deve revisar e aprovar o acesso.
 
-### 5. Iniciar o servidor
+### 6. Iniciar o servidor
 
 ```bash
 uv run python manage.py runserver
 ```
 
-### 6. Acessar o sistema
+### 7. Acessar o sistema
 
 **Site publicado**
 
@@ -278,6 +288,8 @@ Configure as variáveis de ambiente no painel da hospedagem:
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | A origem HTTPS completa, por exemplo `https://seu-site.exemplo.com` |
 | `DATABASE_URL` | URL da instância PostgreSQL contratada |
 | `SITE_URL` | Endereço público canônico, por exemplo `https://seu-dominio.org.br`, usado no QR Code |
+
+Após atualizar o código e aplicar as migrações no ambiente da hospedagem, execute `python manage.py load_demo_content` uma vez se desejar exibir os exemplos demonstrativos. O comando pode ser repetido sem duplicar os registros.
 
 O banco SQLite local não deve ser usado em produção. Configure PostgreSQL e armazenamento persistente para a pasta `media/`, pois ela recebe documentos enviados pelo painel administrativo. As rotas públicas só entregam documentos de publicações que estejam marcadas como publicadas. Execute `uv run python manage.py migrate` para aplicar as migrações, crie o usuário administrador, valide as páginas e os arquivos publicados e execute `uv run python manage.py check --deploy`.
 

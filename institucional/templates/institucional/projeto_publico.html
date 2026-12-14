@@ -24,7 +24,17 @@
             ← Voltar para projetos e ações
         </a>
         <article class="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            {% if projeto.is_demo and projeto.imagem %}
+            <img src="{{ projeto.imagem.url }}"
+                 alt="Imagem demonstrativa de agricultores trabalhando em uma horta familiar"
+                 class="max-h-[28rem] w-full object-cover">
+            {% endif %}
             <div class="border-b border-green-100 bg-gradient-to-r from-green-50 to-white p-8 sm:p-10">
+                {% if projeto.is_demo %}
+                <span class="mb-3 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-900">
+                    Exemplo demonstrativo · não representa iniciativa oficial
+                </span>
+                {% endif %}
                 <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-800">
                     {{ projeto.get_tipo_display }}
                 </span>
@@ -52,7 +62,11 @@
                 {% endif %}
 
                 <p class="border-t border-gray-100 pt-5 text-sm text-gray-500">
+                    {% if projeto.is_demo %}
+                    Exemplo demonstrativo; não representa iniciativa oficial cadastrada pela APRAFAP.
+                    {% else %}
                     Informação publicada pela APRAFAP. Para esclarecimentos, entre em contato com a associação.
+                    {% endif %}
                 </p>
             </div>
         </article>
